@@ -1,7 +1,9 @@
 import { Hexagon, LayoutDashboard, Users, Ticket, Wallet, Shield, UserCircle, LogOut } from "lucide-react";
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
 
 export default function SideBar() {
+    const {user, logout} = useAuth();
     const navClass = ({ isActive }: { isActive: boolean }) =>  
         `flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-300 font-medium ${
       isActive
@@ -21,7 +23,7 @@ export default function SideBar() {
       </div>
 
       <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-        <NavLink to="/" className={navClass}>
+        <NavLink to="/dashboard" className={navClass}>
           <LayoutDashboard size={20} />
           <span>Dashboard</span>
         </NavLink>

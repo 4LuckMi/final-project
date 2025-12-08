@@ -6,7 +6,7 @@ type CardProps = {
     textClass?: string;
 }
 
-export default function DashboardCard({title, value, icon: Icon, bgClass, textClass}:CardProps){
+export default function DashboardCard({title, value, icon: Icon, bgClass, textClass = "text-white" }:CardProps){
     return(
     <div className={`p-6 rounded-xl shadow-md border border-white/10 flex items-start justify-between ${bgClass} transition-transform hover:-translate-y-1`}>
         <div>

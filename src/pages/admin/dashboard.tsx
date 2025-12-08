@@ -1,8 +1,7 @@
 import { Users, Ticket, TrendingUp } from "lucide-react";
-import { Activity, useState } from "react";
+import { Activity } from "react";
 import DashboardCard from "../../Component/admin/dashboardCard";
 import { talents } from "../../data/talent";
-import type { Talent } from "../../store/types/talent";
 import { bookings } from "../../data/bookings";
 
 export default function Dashboard() {
