@@ -1,9 +1,10 @@
-import ProfileComp from './pages/profileComp/ProfileComp'
+import Login from './pages/admin/login'
+import Router from './route/router'
 
 function App() {
   return (
     <>
-      <ProfileComp/>
+      <Router/>
     </>
   )
 }
