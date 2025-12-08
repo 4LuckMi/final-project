@@ -1,6 +1,6 @@
 import type { Booking } from "../store/types/booking";
 
-export const bookings: Booking[] = [
+export const initial_Bookings: Booking[] = [
     {
     id: '101',
     talentId: '2',

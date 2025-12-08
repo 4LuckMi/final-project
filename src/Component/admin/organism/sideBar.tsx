@@ -1,9 +1,19 @@
 import { Hexagon, LayoutDashboard, Users, Ticket, Wallet, Shield, UserCircle, LogOut } from "lucide-react";
-import { NavLink } from "react-router-dom";
-import { useAuth } from "../../contexts/AuthContext";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useApp } from "../../../contexts/AppContext";
 
 export default function SideBar() {
-    const {user, logout} = useAuth();
+    const navigate = useNavigate();
+    const {user, logout} = useApp();
+
+    const handleLogout = () => {
+        logout();
+        console.log("anda sudah log out");
+        
+        navigate('/login');
+    }
+
+
     const navClass = ({ isActive }: { isActive: boolean }) =>  
         `flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-300 font-medium ${
       isActive
@@ -74,7 +84,7 @@ export default function SideBar() {
           </div>
         </div>
         <button
-          onClick={logout}
+          onClick={() => handleLogout()}
           className="flex items-center gap-3 px-4 py-3 w-full rounded-lg text-[#FC8181] hover:bg-red-900/20 transition-colors border border-transparent hover:border-red-900/30"
         >
           <LogOut size={20} />

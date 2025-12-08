@@ -1,29 +1,31 @@
-import { Hexagon, ShieldCheck, ArrowRight, AlertTriangle } from "lucide-react";
+import { Hexagon, ArrowRight, AlertTriangle } from "lucide-react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
+import { useApp } from "../../contexts/AppContext";
 
-interface ILoginFormInputs {
-  username: string;
-  password: string;
+interface LoginFormInputs {
+    username: string;
+    password: string;
 }
 
 export default function LoginComponent() {
     const navigate = useNavigate();
-
+    const { login } = useApp();
     const { 
         register, 
         handleSubmit, 
         formState: { errors, isSubmitting } 
-    } = useForm<ILoginFormInputs>();
+    } = useForm<LoginFormInputs>();
 
-    const onSubmit: SubmitHandler<ILoginFormInputs> = (data) => {
+    const onSubmit: SubmitHandler<LoginFormInputs> = (data) => {
+        // Panggil fungsi login yang sudah didefinisikan di AuthProvider
+        const success = login(data.username, data.password);
 
-        // --- Logic Validasi Kredensial ---
-        if (data.username === 'super' && data.password === 'super123') {
-            console.log("Login Berhasil!");
-            navigate('/dashboard'); // Navigasi ke Dashboard
+        if (success) {
+            console.log("Login Berhasil!");            
+            navigate('/dashboard');
         } else {
-            alert("Login Gagal! Kredensial demo salah.");
+            alert("Login Gagal! Kredensial tidak valid.");
         }
     };
 
@@ -46,12 +48,6 @@ export default function LoginComponent() {
                             <span className="font-bold">Error:</span> Silakan isi semua kolom.
                         </div>
                     )}
-
-                    <div className="bg-blue-50 p-3 rounded-lg text-xs text-blue-800 border border-blue-100">
-                        <p className="font-bold mb-1 flex items-center gap-1"><ShieldCheck size={12}/> Demo Credentials:</p>
-                        <p>Super Admin: <b>super</b> / <b>super123</b></p>
-                        <p>Admin: <b>admin</b> / <b>admin123</b></p>
-                    </div>
 
                     {/* --- Input Username --- */}
                     <div>

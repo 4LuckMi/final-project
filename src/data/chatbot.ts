@@ -1,7 +1,7 @@
 import type { ChatbotState } from "../store/types/chatbot";
-import { talents } from "./talent";
+import { Talents } from "./talent";
 
-const formatTalents = JSON.stringify(talents, null, 2);
+const formatTalents = JSON.stringify(Talents, null, 2);
 
 export const SYSTEM_INSTRUCTION = `Anda adalah "Virtuoso Assistant", konsultan musik AI profesional dari Virtuoso Music Agency. 
 Tujuan Anda adalah membantu klien menemukan talent musik atau non-musik yang sempurna untuk acara mereka.

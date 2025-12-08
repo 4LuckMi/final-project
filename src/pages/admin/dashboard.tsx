@@ -1,13 +1,13 @@
 import { Users, Ticket, TrendingUp } from "lucide-react";
 import { Activity } from "react";
-import DashboardCard from "../../Component/admin/dashboardCard";
-import { talents } from "../../data/talent";
-import { bookings } from "../../data/bookings";
+import DashboardCard from "../../Component/admin/molecules/dashboardCard";
+import { Talents } from "../../data/talent";
+import { initial_Bookings } from "../../data/bookings";
 
 export default function Dashboard() {
-    const activeTalents = talents.length;
-    const activeBookings = bookings.filter(bk => bk.status === "Confirmed" || bk.status === "Pending").length;
-    const totalRevenue = bookings.reduce((sum, b) => b.status === "Completed" ? sum + b.totalCost : sum, 0)
+    const activeTalents = Talents.length;
+    const activeBookings = initial_Bookings.filter(bk => bk.status === "Confirmed" || bk.status === "Pending").length;
+    const totalRevenue = initial_Bookings.reduce((sum, b) => b.status === "Completed" ? sum + b.totalCost : sum, 0)
 
     return(
         <div className="space-y-6">
@@ -43,7 +43,7 @@ export default function Dashboard() {
         {/* Pastel White */}
         <DashboardCard
           title="Rata-rata Rate"
-          value={talents.length > 0 ? `Rp ${(talents.reduce((a, b) => a + b.hourly_rate, 0) / talents.length).toLocaleString('id-ID')}` : 0}
+          value={Talents.length > 0 ? `Rp ${(Talents.reduce((a, b) => a + b.hourly_rate, 0) / Talents.length).toLocaleString('id-ID')}` : 0}
           icon={Activity}
           bgClass="bg-white border border-[#CBD5E0]"
           textClass="text-[#2D3748]"
@@ -54,13 +54,13 @@ export default function Dashboard() {
         <div className="bg-white p-6 rounded-xl shadow-sm border border-[#CBD5E0]">
           <h3 className="font-bold text-lg mb-4 text-[#2D3748]">Booking Terbaru</h3>
           <div className="space-y-4">
-            {bookings.slice(-5).reverse().map(booking => {
-              const talent = talents.find(t => t.id === Number(booking.talentId));
+            {initial_Bookings.slice(-5).reverse().map(booking => {
+              const talent = Talents.find(t => t.id === booking.talentId);
               return (
                 <div key={booking.id} className="flex items-center justify-between p-3 bg-[#F7FAFC] rounded-lg border border-[#E2E8F0]">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-[#3182CE]/10 flex items-center justify-center text-[#3182CE] font-bold text-sm border border-[#3182CE]/20">
-                       {talent?.name.charAt(0) || 'U'}
+                        {talent?.name.charAt(0) || 'U'}
                     </div>
                     <div>
                       <p className="font-medium text-[#2D3748]">{booking.eventName}</p>
@@ -77,14 +77,14 @@ export default function Dashboard() {
                 </div>
               );
             })}
-            {bookings.length === 0 && <p className="text-[#A0AEC0] text-center py-4">Belum ada data booking.</p>}
+            {initial_Bookings.length === 0 && <p className="text-[#A0AEC0] text-center py-4">Belum ada data booking.</p>}
           </div>
         </div>
 
         <div className="bg-white p-6 rounded-xl shadow-sm border border-[#CBD5E0]">
             <h3 className="font-bold text-lg mb-4 text-[#2D3748]">Talent Terpopuler</h3>
             <div className="space-y-3">
-                 {talents.slice(0, 3).map(talent => (
+                 {Talents.slice(0, 3).map(talent => (
                      <div key={talent.id} className="flex items-center gap-4 p-3 border border-[#E2E8F0] rounded-lg hover:border-[#3182CE] transition-colors bg-[#F7FAFC]">
                          <img src={talent.image_url} alt={talent.name} className="w-12 h-12 rounded-full object-cover ring-2 ring-[#CBD5E0]" />
                          <div>
