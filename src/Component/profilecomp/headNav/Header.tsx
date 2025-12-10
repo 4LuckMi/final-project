@@ -29,7 +29,7 @@ export default function Header() {
           {/* Logo */}
           <div className="flex items-center">
             <span className="text-2xl font-serif font-bold text-soft-slate tracking-wide">
-              EvenTune<span className="text-metallic-gold">.</span>AGENCY
+              EventTune<span className="text-metallic-gold">.</span>AGENCY
             </span>
           </div>
 

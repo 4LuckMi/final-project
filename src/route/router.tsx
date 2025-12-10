@@ -6,6 +6,9 @@ import DashboardLayout from "../Component/admin/layout/dashboardLayout";
 import { AppProvider } from "../contexts/AppContext";
 import NotFound from "../pages/notFound/NotFound";
 import ManageTalent from "../pages/admin/manageTalent";
+import Bookings from "../pages/admin/booking";
+import Transaction from "../pages/admin/transaction";
+import AdminAccountPage from "../pages/admin/adminAcoount";
 
 export default function Router() {
     return(
@@ -17,6 +20,10 @@ export default function Router() {
                     <Route element={<DashboardLayout/>}>
                         <Route path="/dashboard" element={<Dashboard/>}/>
                         <Route path="/talents" element={<ManageTalent/>}/>
+                        <Route path="/bookings" element={<Bookings/>}/>
+                        <Route path="/transactions" element={<Transaction/>}/>
+                        <Route path="/admins" element={<AdminAccountPage/>}/>  
+                        <Route path="/users" element={<NotFound/>}/>
                     </Route>
                     <Route path="*" element={<NotFound/>}/>
                 </Routes>

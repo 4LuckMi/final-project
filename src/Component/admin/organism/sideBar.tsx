@@ -25,7 +25,7 @@ export default function SideBar() {
       <div className="p-6 flex items-center gap-3 border-b border-[#4A5568]">
         <Hexagon className="w-8 h-8 text-[#D4AF37] fill-[#D4AF37]/20" />
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-[#E2E8F0]">TalentFlow</h1>
+          <h1 className="text-xl font-bold tracking-tight text-[#E2E8F0]">EventTune</h1>
           <p className="text-xs text-[#A0AEC0] uppercase tracking-wider font-semibold mt-1">
             {user?.role === 'super_admin' ? 'Super Admin' : 'Admin Panel'}
           </p>
