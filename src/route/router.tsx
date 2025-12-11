@@ -9,6 +9,8 @@ import ManageTalent from "../pages/admin/manageTalent";
 import Bookings from "../pages/admin/booking";
 import Transaction from "../pages/admin/transaction";
 import AdminAccountPage from "../pages/admin/adminAcoount";
+import UserClients from "../pages/admin/userClients";
+import AuthGuard from "./authGuard";
 
 export default function Router() {
     return(
@@ -17,14 +19,16 @@ export default function Router() {
                 <Routes>
                         <Route path="/" element={<ProfileComp/>}/>
                         <Route path="/login" element={<LoginComponent/>}/>
-                    <Route element={<DashboardLayout/>}>
-                        <Route path="/dashboard" element={<Dashboard/>}/>
-                        <Route path="/talents" element={<ManageTalent/>}/>
-                        <Route path="/bookings" element={<Bookings/>}/>
-                        <Route path="/transactions" element={<Transaction/>}/>
-                        <Route path="/admins" element={<AdminAccountPage/>}/>  
-                        <Route path="/users" element={<NotFound/>}/>
-                    </Route>
+                        <Route element={<AuthGuard/>}>
+                            <Route element={<DashboardLayout/>}>
+                                <Route path="/dashboard" element={<Dashboard/>}/>
+                                <Route path="/talents" element={<ManageTalent/>}/>
+                                <Route path="/bookings" element={<Bookings/>}/>
+                                <Route path="/transactions" element={<Transaction/>}/>
+                                <Route path="/admins" element={<AdminAccountPage/>}/>  
+                                <Route path="/users" element={<UserClients/>}/>
+                            </Route>
+                        </Route>
                     <Route path="*" element={<NotFound/>}/>
                 </Routes>
             </AppProvider>

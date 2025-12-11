@@ -1,31 +1,27 @@
 import { Hexagon, ArrowRight, AlertTriangle } from "lucide-react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
-import { useApp } from "../../contexts/AppContext";
-
-interface LoginFormInputs {
-    username: string;
-    password: string;
-}
+import { useAuthStore } from "../../store/auth.store";
+import type { LoginRequest } from "../../store/types/userAdmin";
 
 export default function LoginComponent() {
     const navigate = useNavigate();
-    const { login } = useApp();
+    const { login } = useAuthStore();
     const { 
         register, 
         handleSubmit, 
         formState: { errors, isSubmitting } 
-    } = useForm<LoginFormInputs>();
+    } = useForm<LoginRequest>();
 
-    const onSubmit: SubmitHandler<LoginFormInputs> = (data) => {
-        // Panggil fungsi login yang sudah didefinisikan di AuthProvider
-        const success = login(data.username, data.password);
-
-        if (success) {
-            console.log("Login Berhasil!");            
+    const onSubmit: SubmitHandler<LoginRequest> = async (data) => {     
+        try{
+            await login(data);
             navigate('/dashboard');
-        } else {
-            alert("Login Gagal! Kredensial tidak valid.");
+        } catch (error: any) {
+            console.log(error);
+            if(error.response.status === 401 || error.response.role !== "ROLE_SUPERADMIN"){
+                alert('Username atau password salah');
+            }
         }
     };
 
@@ -36,13 +32,13 @@ export default function LoginComponent() {
                     <div className="mx-auto w-16 h-16 bg-[#2D3748] rounded-full flex items-center justify-center mb-4 shadow-inner ring-2 ring-[#D4AF37]/50">
                         <Hexagon className="w-8 h-8 text-[#D4AF37]" />
                     </div>
-                    <h2 className="text-2xl font-bold text-[#E2E8F0]">TalentFlow Admin</h2>
+                    <h2 className="text-2xl font-bold text-[#E2E8F0]">EventTune Admin</h2>
                     <p className="text-[#A0AEC0] mt-2">Masuk untuk mengelola sistem</p>
                 </div>
 
                 <form className="p-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
                     
-                    {(errors.username || errors.password) && (
+                    {(errors.usernameOrEmail || errors.password) && (
                         <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg border border-red-100 flex items-center gap-2">
                             <AlertTriangle size={16} />
                             <span className="font-bold">Error:</span> Silakan isi semua kolom.
@@ -54,13 +50,13 @@ export default function LoginComponent() {
                         <label className="block text-sm font-medium text-[#2D3748] mb-1">Username</label>
                         <input
                             type="text"
-                            {...register("username", { required: true, minLength: 4 })}
+                            {...register("usernameOrEmail", { required: true, minLength: 4 })}
                             className={`w-full px-4 py-2 border rounded-lg outline-none transition-all bg-[#F7FAFC] ${
-                                errors.username ? 'border-red-500 focus:ring-red-500' : 'border-[#CBD5E0] focus:ring-[#D4AF37]'
+                                errors.usernameOrEmail ? 'border-red-500 focus:ring-red-500' : 'border-[#CBD5E0] focus:ring-[#D4AF37]'
                             }`}
                             placeholder="Username"
                         />
-                        {errors.username && <p className="text-red-500 text-xs mt-1">Username minimal 4 karakter.</p>}
+                        {errors.usernameOrEmail && <p className="text-red-500 text-xs mt-1">Username minimal 4 karakter.</p>}
                     </div>
 
                     {/* --- Input Password --- */}
@@ -82,7 +78,7 @@ export default function LoginComponent() {
                         disabled={isSubmitting}
                         className="w-full bg-gradient-to-r from-[#D4AF37] to-[#B7791F] text-white py-2.5 rounded-lg font-bold hover:shadow-lg hover:shadow-[#D4AF37]/30 transition-all flex items-center justify-center gap-2 border border-[#B7791F] disabled:opacity-50"
                     >
-                        {isSubmitting ? 'Memproses...' : 'Masuk Dashboard'}
+                        {isSubmitting ? 'Memproses...' : 'Masuk'}
                         <ArrowRight size={18} />
                     </button>
                 </form>

@@ -24,10 +24,10 @@ export default function AccountCLient(){
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 mx-10">
       <div className="flex justify-between items-center">
         <div className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold text-[#2D3748]">Daftar Pengguna (Klien)</h2>
+          <h2 className="text-2xl font-bold text-[#2D3748] text-4xl">Daftar Pengguna (Klien)</h2>
           <p className="text-[#718096] text-sm">Database klien yang terdaftar di aplikasi.</p>
         </div>
         <button

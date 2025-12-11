@@ -59,10 +59,10 @@ export default function Bookings(){
     };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-6 mx-10">
         <div className="flex justify-between items-center">
             <div>
-            <h2 className="text-2xl font-bold text-[#2D3748]">Tiket & Booking</h2>
+            <h2 className="font-bold text-[#2D3748] text-4xl">Tiket & Booking</h2>
             <p className="text-[#718096] text-sm">Manajemen penyewaan talent.</p>
             </div>
             <button

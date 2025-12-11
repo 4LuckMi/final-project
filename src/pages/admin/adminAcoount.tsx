@@ -31,10 +31,10 @@ export default function AdminAccountPage(){
   const isSuperAdmin = user?.role === 'super_admin';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 mx-10">
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-[#2D3748]">Manajemen Admin</h2>
+          <h2 className="text-2xl font-bold text-[#2D3748] text-4xl">Manajemen Admin</h2>
           <p className="text-[#718096] text-sm">Kelola akses staff dan administrator.</p>
         </div>
         {isSuperAdmin && (

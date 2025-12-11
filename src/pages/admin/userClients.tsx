@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useApp } from "../../contexts/AppContext";
-import { Building2, Download, Mail, Phone, Search, Trash2 } from "lucide-react";
+import { Building2, Mail, Phone, Search, Trash2 } from "lucide-react";
 
 export default function UserClients(){
      const { clientUsers, deleteClientUser } = useApp();
@@ -11,32 +11,13 @@ export default function UserClients(){
     u.company.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleExport = () => {
-    const columns = ["Nama", "Perusahaan", "Email", "Telepon", "Status", "Tanggal Bergabung"];
-    const rows = filteredUsers.map(u => [
-      u.name,
-      u.company,
-      u.email,
-      u.phone,
-      u.status,
-      u.joinDate
-    ]);
-  };
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 mx-10">
       <div className="flex justify-between items-center">
         <div className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold text-[#2D3748]">Daftar Pengguna (Klien)</h2>
+          <h2 className="text-2xl font-bold text-[#2D3748] text-4xl">Daftar Pengguna (Klien)</h2>
           <p className="text-[#718096] text-sm">Database klien yang terdaftar di aplikasi.</p>
         </div>
-        <button
-            onClick={handleExport}
-            className="bg-white text-[#2D3748] px-4 py-2 rounded-lg border border-[#CBD5E0] hover:bg-gray-50 transition-all flex items-center gap-2 shadow-sm"
-        >
-            <Download size={18} />
-            Export PDF
-        </button>
       </div>
 
       <div className="relative max-w-md">

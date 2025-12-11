@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useApp } from "../../contexts/AppContext";
 import { Download, Search, ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
+import DashboardCard from "../../Component/admin/molecules/CardAdmin";
 
 export default function Transaction(){
     const { transactions } = useApp();
@@ -25,10 +26,10 @@ export default function Transaction(){
     }
 
     return(
-         <div className="space-y-6">
+         <div className="space-y-6 mx-10">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-[#2D3748]">Transaksi Keuangan</h2>
+          <h2 className="text-2xl font-bold text-[#2D3748] text-4xl">Transaksi Keuangan</h2>
           <p className="text-[#718096] text-sm">Riwayat pembayaran masuk dan keluar.</p>
         </div>
         <button 
@@ -54,17 +55,13 @@ export default function Transaction(){
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-[#CBD5E0] flex items-center justify-between">
-           <div>
-              <p className="text-sm text-[#718096]">Total Masuk</p>
-              <h3 className="text-xl font-bold text-green-600">
-                Rp {transactions.filter(t => t.type === 'Payment' && t.status === 'Success').reduce((sum, t) => sum + t.amount, 0).toLocaleString('id-ID')}
-              </h3>
-           </div>
-           <div className="p-3 bg-green-100 text-green-600 rounded-lg">
-             <ArrowDownLeft size={24} />
-           </div>
-        </div>
+        <DashboardCard
+                title="Total Masuk"
+                value={`Rp ${transactions.filter(t => t.type === 'Payment' && t.status === 'Success').reduce((sum, t) => sum + t.amount, 0).toLocaleString('id-ID')}`}
+                icon={ArrowDownLeft}
+                bgClass="bg-white p-6 rounded-xl border border-[#CBD5E0]"
+                textClass="text-green-600 rounded-lg"
+                />
         <div className="bg-white p-6 rounded-xl shadow-sm border border-[#CBD5E0] flex items-center justify-between">
            <div>
               <p className="text-sm text-[#718096]">Total Keluar / Refund</p>

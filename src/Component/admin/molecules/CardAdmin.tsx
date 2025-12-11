@@ -8,7 +8,7 @@ type CardProps = {
 
 export default function DashboardCard({title, value, icon: Icon, bgClass, textClass = "text-white" }:CardProps){
     return(
-    <div className={`p-6 rounded-xl shadow-md border border-white/10 flex items-start justify-between ${bgClass} transition-transform hover:-translate-y-1`}>
+    <div className={`p-6 rounded-xl flex items-start justify-between ${bgClass}`}>
         <div>
         <p className={`text-sm font-medium mb-1 opacity-90 ${textClass}`}>{title}</p>
         <h3 className={`text-2xl font-bold ${textClass}`}>{value}</h3>
