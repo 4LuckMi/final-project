@@ -29,10 +29,3 @@ export interface LoginPayload{
     token: string;
 }
 
-export interface ApiResponse<T> {
-  status: number;
-  httpMessage: string;
-  message: string;
-  data: T;
-  paging: null;
-}

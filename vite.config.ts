@@ -9,7 +9,7 @@ export default defineConfig({
       '/api': {
         target: 'https://tommy-nontypographic-alternately.ngrok-free.dev',
         changeOrigin: true,
-        secure: false,
+        secure: false
       }
     }
   }

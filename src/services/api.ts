@@ -2,7 +2,7 @@ import axios from "axios";
 import { BASE_URL } from "../utils/constans-api";
 
 const api = axios.create({
-    baseURL: `/api/v1`,
+    baseURL: `${BASE_URL}/api/v1`,
     timeout: 10000,
 })
 
