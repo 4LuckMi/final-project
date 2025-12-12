@@ -2,12 +2,14 @@ import axios from "axios";
 import { BASE_URL } from "../utils/constans-api";
 
 const api = axios.create({
-    baseURL: `${BASE_URL}/api/v1`,
+    baseURL: `/api/v1`,
     timeout: 10000,
 })
 
 api.interceptors.request.use((config) => {
-    const token = localStorage.getItem('token');
+   const base = config.baseURL ?? "";
+    const url = config.url ?? "";
+    console.log("➡ FINAL REQUEST:", base + url, "PARAMS:", config.params);    const token = localStorage.getItem('token');
     if(token) {
         config.headers.Authorization = `Bearer ${token}`;
     }
