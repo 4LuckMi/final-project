@@ -7,6 +7,7 @@ import type { LoginRequest } from "../../store/types/userAdmin";
 export default function LoginComponent() {
     const navigate = useNavigate();
     const { login } = useAuthStore();
+
     const { 
         register, 
         handleSubmit, 
@@ -14,13 +15,18 @@ export default function LoginComponent() {
     } = useForm<LoginRequest>();
 
     const onSubmit: SubmitHandler<LoginRequest> = async (data) => {     
-        try{
+        try {
             await login(data);
             navigate('/dashboard');
         } catch (error: any) {
             console.log(error);
-            if(error.response.status === 401 || error.response.role !== "ROLE_SUPERADMIN"){
-                alert('Username atau password salah');
+
+            const status = error?.response?.status;
+
+            if (status === 401 || status === 403) {
+                alert("Username atau password salah");
+            } else {
+                alert("Terjadi kesalahan saat login");
             }
         }
     };

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { BASE_URL } from "../utils/constans-api";
+import { useAuthStore } from "../store/auth.store";
 
 const api = axios.create({
     baseURL: `/api/v1`,
@@ -9,9 +9,19 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
    const base = config.baseURL ?? "";
     const url = config.url ?? "";
-    console.log("➡ FINAL REQUEST:", base + url, "PARAMS:", config.params);    const token = localStorage.getItem('token');
-    if(token) {
-        config.headers.Authorization = `Bearer ${token}`;
+ console.log(
+        "➡ FINAL REQUEST:", base + url,
+        "PARAMS:", config.params,
+        "DATA:", config.data,
+        "HEADERS:", config.headers,
+
+    );    
+      const isAuthEndpoint = url?.includes("/auth/login");
+    if(!isAuthEndpoint) {
+        const token = useAuthStore.getState().user?.token;
+        if(token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
     }
     return config;
 })

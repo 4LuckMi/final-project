@@ -6,11 +6,15 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': {
-        target: 'https://tommy-nontypographic-alternately.ngrok-free.dev',
+      '/api/v1': {
+        target: 'http://localhost:9999',
         changeOrigin: true,
-        secure: false
+        secure: false,
       }
     }
   }
 })
+
+        // headers: {
+        //   'ngrok-skip-browser-warning': 'true'
+        // }

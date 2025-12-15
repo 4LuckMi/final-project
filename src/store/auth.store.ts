@@ -10,7 +10,7 @@ type AuthState = {
     error: string;
     login: (user: LoginRequest) => Promise<void>;
     logout: () => void;
-}
+};
 
 export const useAuthStore = create<AuthState>()(
     persist(
@@ -19,37 +19,73 @@ export const useAuthStore = create<AuthState>()(
             isLogin: false,
             isLoading: false,
             error: "",
+
             login: async (users: LoginRequest) => {
-                set({ isLoading: true});
+                set({ isLoading: true, error: "" });
+
                 try {
                     const response = await login(users);
-                    if(response.status === 202 && response.data) {
-                        if(response.data.role === "ROLE_SUPERADMIN" || response.data.role === "ROLE_ADMIN") {
+
+                    const isSuccess =
+                        (response.status === 200 || response.status === 202) &&
+                        response.data;
+
+                    if (isSuccess) {
+                        const role = response.data.role;
+
+                        if (role === "ROLE_SUPERADMIN" || role === "ROLE_ADMIN") {
                             console.log("Login Success", response.data.token);
-                            set({ user: response.data, isLogin: true, isLoading: false})
+
+                            set({
+                                user: response.data,
+                                isLogin: true,
+                                isLoading: false,
+                                error: "",
+                            });
+
+                            return;
                         }
-                    } else {
-                        throw new Error("Login Failed");
                     }
+
+                    throw new Error("Unauthorized");
                 } catch (error: any) {
-                    const errorMessage = error.response?.data?.message || "Login Failed";
-                    set({ isLoading: false, isLogin: false, user: null, error: errorMessage });             
-                    throw error;       
+                    const message =
+                        error?.response?.data?.message ||
+                        error?.message ||
+                        "Login Failed";
+
+                    set({
+                        isLoading: false,
+                        error: message,
+                    });
+
+                    throw error;
                 }
             },
+
             logout: () => {
-                set({ user: null, isLogin: false, isLoading: false})
-            }
+                set({
+                    user: null,
+                    isLogin: false,
+                    isLoading: false,
+                    error: "",
+                });
+                localStorage.removeItem("auth-storage");
+            },
         }),
         {
             name: "auth-storage",
-            storage: createJSONStorage(() => localStorage)
+            storage: createJSONStorage(() => localStorage),
+            onRehydrateStorage: () => (state) => {
+                if(!state)return;
+                const token = state.user?.token;
+                if(!token){
+                    state.logout?.();
+                    console.log("No token found")
+                }
+            }
         }
     )
-)
+);
 
-export const useIsHydrated = () => {
-    const isHydrated =useAuthStore((state) => state.isLogin);
-    return isHydrated;
-}
-    
+export const useIsHydrated = () => useAuthStore.persist.hasHydrated();

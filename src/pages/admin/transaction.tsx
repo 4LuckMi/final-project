@@ -13,23 +13,13 @@ export default function Transaction(){
     );
 
     const handleExport = () => {
-        const columns = ["ID Transaksi", "Keterangan", "Ref Booking", "Tanggal", "Tipe", "Jumlah", "Status"];
-        const rows = filteredTransactions.map(t => [
-        t.id,
-        t.description,
-        t.bookingId,
-        t.date,
-        t.type,
-        `Rp ${t.amount.toLocaleString('id-ID')}`,
-        t.status
-        ]);
     }
 
     return(
          <div className="space-y-6 mx-10">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-[#2D3748] text-4xl">Transaksi Keuangan</h2>
+          <h2 className="font-bold text-[#2D3748] text-4xl">Transaksi Keuangan</h2>
           <p className="text-[#718096] text-sm">Riwayat pembayaran masuk dan keluar.</p>
         </div>
         <button 

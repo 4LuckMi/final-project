@@ -20,7 +20,7 @@ export interface LoginRequest {
   password: string;
 }
 
-export type role_admin = "ROLE_SUPERADMIN" | "ROLE_ADMIN"
+export type role_admin = "ROLE_SUPERADMIN" | "ROLE_ADMIN" | "ROLE_CLIENT";
 
 export interface LoginPayload{
     id: number;

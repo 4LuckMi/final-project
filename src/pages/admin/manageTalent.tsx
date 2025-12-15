@@ -1,150 +1,210 @@
-import { Plus, Search } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTalentStore } from "../../store/talent.store";
-    // const [isModalOpen, setIsModalOpen] = useState(false);
-    // const [editingId, setEditingId] = useState<string | null>(null);
-        // Form State (ditaruh di dalam function component jika belum ada)
-    // const [formData, setFormData] = useState<Partial<Talent>>({
-    //     id: '',
-    //     name: '',
-    //     description: '',
-    //     hourly_rate: 0,
-    //     category: '',
-    //     image_url: '',
-    // });
-        // const { talents, bookings, addTalent, updateTalent } = useApp();
+import { useForm, type SubmitHandler } from "react-hook-form";
+import type { TalentRequest } from "../../store/types/talent";
+export default function ManageTalent() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
 
+  const {
+    talents,
+    isLoading,
+    error,
+    fetchTalent,
+    createHandler,
+    updateHandler,
+    deleteHandler,
+  } = useTalentStore();
 
-export default function ManageTalent(){
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { isSubmitting },
+  } = useForm<TalentRequest>();
 
-    const [searchTerm, setSearchTerm] = useState('');
+  /* ================= FETCH ================= */
+  useEffect(() => {
+    fetchTalent({
+      page: 1,
+      size: 10,
+      totalItems: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPreviousPage: false,
+    });
+  }, [fetchTalent]);
 
-    const TalentsData = useTalentStore(state => state.talents);
-    const isLoading = useTalentStore(state => state.isLoading);
-    const fetchTalents = useTalentStore(state => state.fetchTalent);
-    const error = useTalentStore(state => state.error);
+  /* ================= SUBMIT ================= */
+  const onSubmit: SubmitHandler<TalentRequest> = async (data) => {
+    try {
+      if (editingId) {
+        await updateHandler(editingId, data);
+      } else {
+        await createHandler(data);
+      }
 
-    useEffect(() => {
-        if(!TalentsData){
-            fetchTalents({
-                page: 1, size: 15,
-                totalItems: 0,
-                totalPages: 0,
-                hasNextPage: false,
-                hasPreviousPage: false
-            });
-        }
-    }, [TalentsData, fetchTalents]);
+      setIsModalOpen(false);
+      setEditingId(null);
+      reset();
+    } catch {
+      alert("Terjadi kesalahan saat menyimpan talent");
+    }
+  };
 
-    if (isLoading) return <p>Memuat data...</p>;
-    if (error) return <p className="text-red-600">Terjadi Kesalahan: {error}</p>;
-    if (!TalentsData || TalentsData.length === 0) return <p>Tidak ada talent ditemukan.</p>;
+  /* ================= EDIT ================= */
+  const handleEdit = (talent: any) => {
+    setEditingId(talent.id);
+    setIsModalOpen(true);
+    reset({
+      name: talent.name,
+      genre: talent.genre,
+      category: talent.category,
+      description: talent.description,
+      hourlyRate: talent.hourlyRate,
+    });
+  };
 
-    console.log(error);
+  /* ================= DELETE ================= */
+  const handleDelete = async (id: number) => {
+    const confirm = window.confirm("Yakin ingin menghapus talent ini?");
+    if (!confirm) return;
 
-    return (
-        <div className="space-y-6"> {/* Hapus mx-10 karena sudah dihandle DashboardLayout */}
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <div>
-                    <h2 className="font-bold text-[#2D3748] text-4xl">Daftar Talent</h2>
-                    <p className="text-[#718096] text-base">Kelola data artis dan penampil.</p> {/* Ukuran teks diseragamkan */}
-                </div>
-                <button
-                    onClick={() => {}}
-                    className="bg-[#3182CE] text-white px-4 py-2 rounded-lg hover:bg-[#2B6CB0] hover:shadow-lg transition-all flex items-center gap-2 font-medium"
-                >
-                    <Plus size={18} />
-                    Tambah Talent Baru
-                </button>
-            </div>
+    try {
+      await deleteHandler(id);
+    } catch {
+      alert("Gagal menghapus talent");
+    }
+  };
 
-            {/* Search Bar */}
-            <div className="relative max-w-md">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A0AEC0]" size={20} />
-                <input
-                    type="text"
-                    placeholder="Cari nama atau keahlian..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 bg-white border border-[#CBD5E0] rounded-lg focus:ring-2 focus:ring-[#3182CE] focus:border-[#3182CE] outline-none text-[#2D3748] shadow-sm"
-                />
-            </div>
-            
-            <div className="bg-white rounded-xl shadow-xl border border-[#CBD5E0] overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left table-fixed">
-                        <thead className="bg-[#F7FAFC] border-b border-[#E2E8F0] sticky top-0 z-10">
-                            <tr>
-                                <th className="w-16 px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase text-center">No</th>
-                                <th className="w-56 px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Nama Talent</th>
-                                <th className="w-24 px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Genre</th>
-                                <th className="w-24 px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Category</th>
-                                <th className="w-64 px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Deskripsi</th>
-                                <th className="w-32 px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Tarif / Jam</th>
-                                {/* <th className="w-32 px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase text-center">Aksi</th>  */}
-                            </tr>
-                        </thead>
-                        
-                        {/* Bagian Body */}
-                        <tbody className="divide-y divide-[#E2E8F0]">
-                            {TalentsData?.map((t, index) => (
-                                <tr key={t.id} className="hover:bg-[#F7FAFC] transition-colors">
-                                    {/* Kolom No (Tengah) */}
-                                    <td className="px-6 py-4 text-center">
-                                        <p className="font-medium text-[#2D3748]">{index + 1}</p>
-                                    </td>
-                                    
-                                    {/* Kolom Nama Talent (dengan Foto) */}
-                                    <td className="px-6 py-4">
-                                        <div className="flex items-center gap-3">
-                                            <img 
-                                                src={t.imageUrl ?? undefined} 
-                                                className="w-10 h-10 rounded-full object-cover border border-gray-200"
-                                                alt={t.name} 
-                                            />
-                                            <span className="text-base font-semibold text-[#2D3748]">{t.name}</span>
-                                        </div>
-                                    </td>
-                                    
-                                    {/* Kolom Genre */}
-                                    <td className="px-6 py-4">
-                                        <span className="inline-block px-3 py-1 text-xs font-semibold bg-yellow-100 text-[#975A16] rounded-full"> {/* Ganti FEFCBF ke yellow-100 */}
-                                            {t.genre}
-                                        </span>
-                                    </td>
+  /* ================= FILTER ================= */
+  const filteredTalents = talents?.filter((t) =>
+    `${t.name} ${t.category} ${t.genre}`
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase())
+  );
 
-                                    {/* Kolom CAtegory */}
-                                    <td className="px-6 py-4 text-sm text-[#718096] whitespace-nowrap overflow-hidden text-ellipsis">
-                                        {t.category}
-                                    </td>
-                                    
-                                    {/* Kolom Deskripsi (Truncated) */}
-                                    <td className="px-6 py-4 text-sm text-[#718096] whitespace-nowrap overflow-hidden text-ellipsis">
-                                        {t.description}
-                                    </td>
-                                    
-                                    {/* Kolom Tarif per Jam (Warna Penekanan Emas) */}
-                                    <td className="px-6 py-4 font-bold text-sm text-[#B7791F] whitespace-nowrap">
-                                        Rp {t.hourlyRate.toLocaleString('id-ID')}
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                    {/* END: KODE KRITIS */}
-                </div>
-                
-                {TalentsData?.length === 0 && (
-                    <div className="text-center py-12 text-[#A0AEC0] bg-white">
-                        <p className="text-xl font-medium mb-2">Tidak ada talent yang ditemukan.</p>
-                        <p className="text-sm">Silakan buat talent baru untuk memulai.</p>
-                    </div>
-                )}
-            </div>
+  if (isLoading) return <p>Memuat data...</p>;
+  if (error) return <p className="text-red-600">{error}</p>;
 
+  return (
+    <div className="space-y-6">
+      {/* HEADER */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-4xl font-bold text-[#2D3748]">Daftar Talent</h2>
+          <p className="text-[#718096]">Kelola data artis dan penampil</p>
         </div>
-    );
-};
+
+        <button
+          onClick={() => {
+            reset();
+            setEditingId(null);
+            setIsModalOpen(true);
+          }}
+          className="bg-[#3182CE] text-white px-4 py-2 rounded-lg flex items-center gap-2"
+        >
+          <Plus size={18} />
+          Tambah Talent
+        </button>
+      </div>
+
+      {/* SEARCH */}
+      <input
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        placeholder="Cari talent..."
+        className="w-full max-w-md border px-4 py-2 rounded-lg"
+      />
+
+      {/* TABLE */}
+      <div className="bg-white rounded-xl shadow border overflow-x-auto">
+        <table className="w-full">
+          <thead className="bg-gray-50">
+            <tr>
+              <th className="px-6 py-3">No</th>
+              <th className="px-6 py-3">Nama</th>
+              <th className="px-6 py-3">Genre</th>
+              <th className="px-6 py-3">Kategori</th>
+              <th className="px-6 py-3">Tarif/Jam</th>
+              <th className="px-6 py-3 text-center">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredTalents?.map((t, i) => (
+              <tr key={t.id} className="border-t hover:bg-gray-50">
+                <td className="px-6 py-4">{i + 1}</td>
+                <td className="px-6 py-4 font-semibold">{t.name}</td>
+                <td className="px-6 py-4">{t.genre}</td>
+                <td className="px-6 py-4">{t.category}</td>
+                <td className="px-6 py-4 text-yellow-700 font-bold">
+                  Rp {t.hourlyRate.toLocaleString("id-ID")}
+                </td>
+                <td className="px-6 py-4 text-center flex justify-center gap-3">
+                  <button
+                    onClick={() => handleEdit(t)}
+                    className="text-blue-600 hover:underline flex items-center gap-1"
+                  >
+                    <Pencil size={16} /> Edit
+                  </button>
+                  <button
+                    onClick={() => handleDelete(t.id)}
+                    className="text-red-600 hover:underline flex items-center gap-1"
+                  >
+                    <Trash2 size={16} /> Hapus
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* MODAL */}
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl w-full max-w-2xl">
+            <div className="p-6 border-b flex justify-between">
+              <h3 className="text-xl font-bold">
+                {editingId ? "Edit Talent" : "Tambah Talent"}
+              </h3>
+              <button onClick={() => setIsModalOpen(false)}>
+                <X />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-4">
+              <input {...register("name", { required: true })} placeholder="Nama Talent" className="w-full border p-2 rounded" />
+              <input {...register("genre", { required: true })} placeholder="Genre" className="w-full border p-2 rounded" />
+
+              {/* CATEGORY DROPDOWN */}
+              <select {...register("category", { required: true })} className="w-full border p-2 rounded">
+                <option value="">-- Pilih Kategori --</option>
+                <option value="GROUP">Group</option>
+                <option value="SOLO">Solo</option>
+              </select>
+
+              <input type="number" {...register("hourlyRate", { required: true })} placeholder="Tarif per Jam" className="w-full border p-2 rounded" />
+              <textarea {...register("description")} rows={4} placeholder="Deskripsi" className="w-full border p-2 rounded" />
+
+              <div className="flex justify-end gap-3">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 border rounded">
+                  Batal
+                </button>
+                <button type="submit" disabled={isSubmitting} className="px-6 py-2 bg-gradient-to-r from-[#D4AF37] to-[#B7791F] text-white rounded">
+                  {editingId ? "Update" : "Simpan"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
  // const [viewTalent, setViewTalent] = useState<Talent | null>(null);
 
     // ... (Logika handleOpenModal, handleSave, filteredTalents, talentBookings tetap sama) ...

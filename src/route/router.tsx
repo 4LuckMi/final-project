@@ -9,8 +9,8 @@ import ManageTalent from "../pages/admin/manageTalent";
 import Bookings from "../pages/admin/booking";
 import Transaction from "../pages/admin/transaction";
 import AdminAccountPage from "../pages/admin/adminAcoount";
-import UserClients from "../pages/admin/userClients";
 import AuthGuard from "./authGuard";
+import AccountCLient from "../pages/admin/accountClient";
 
 export default function Router() {
     return(
@@ -26,7 +26,7 @@ export default function Router() {
                                 <Route path="/bookings" element={<Bookings/>}/>
                                 <Route path="/transactions" element={<Transaction/>}/>
                                 <Route path="/admins" element={<AdminAccountPage/>}/>  
-                                <Route path="/users" element={<UserClients/>}/>
+                                <Route path="/users" element={<AccountCLient/>}/>
                             </Route>
                         </Route>
                     <Route path="*" element={<NotFound/>}/>
