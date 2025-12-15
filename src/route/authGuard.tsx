@@ -14,5 +14,4 @@ export default function AuthGuard(){
     }
 
     return <Outlet/>
-
 }

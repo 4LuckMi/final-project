@@ -1,84 +1,173 @@
-import { Search, Building2, Mail, Phone } from "lucide-react";
+import { Search, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useDataUserStore } from "../../store/userAdmin.store";
+import type { Paging } from "../../store/types/api.types";
 
-export default function AccountCLient(){
-  const [searchTerm, setSearchTerm] = useState('');
 
-  const AccountClient = useDataUserStore((state) => state.dataUsers)
-  const fetchDataUsers = useDataUserStore((state) => state.fetchDataUser)
+export default function AccountCLient() {
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const {
+    dataUsers,
+    fetchDataUser,
+    deleteHandler,
+  } = useDataUserStore();
+
+  const [meta, setMeta] = useState<Paging>({
+    page: 1,
+    size: 10,
+    totalItems: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  });
+
+  /* ================= FETCH ================= */
+  const loadUsers = async () => {
+    const res = await fetchDataUser({
+      page: meta.page,
+      size: meta.size,
+      totalItems: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPreviousPage: false,
+    });
+    if (res?.paging) setMeta(res.paging);
+  };
 
   useEffect(() => {
-          if(!AccountClient){
-              fetchDataUsers({
-                  page: 1, size: 15,
-                  totalItems: 0,
-                  totalPages: 0,
-                  hasNextPage: false,
-                  hasPreviousPage: false
-              })
-          }
-      })
+    loadUsers();
+  }, [meta.page, meta.size]);
+
+  /* ================= DELETE ================= */
+  const handleDelete = async (id: number) => {
+    if (!window.confirm("Yakin ingin menghapus user ini?")) return;
+    await deleteHandler(id);
+    loadUsers();
+  };
+
+  const filteredUsers =
+    dataUsers
+      ?.filter((u) => u.role === "ROLE_CLIENT")
+      .filter(
+        (u) =>
+          u.username.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          u.email.toLowerCase().includes(searchTerm.toLowerCase())
+      ) ?? [];
 
   return (
-    <div className="space-y-6 mx-10">
-      <div className="flex justify-between items-center">
-        <div className="flex flex-col gap-2">
-          <h2 className="font-bold text-[#2D3748] text-4xl">Daftar Pengguna (Klien)</h2>
-          <p className="text-[#718096] text-sm">Database klien yang terdaftar di aplikasi.</p>
+    <div className="space-y-6 mx-4 md:mx-10">
+      {/* HEADER */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 className="font-bold text-2xl md:text-4xl text-[#2D3748]">
+            Daftar Pengguna (Klien)
+          </h2>
+          <p className="text-[#718096] text-sm">
+            Database klien yang terdaftar di aplikasi.
+          </p>
         </div>
       </div>
 
-      <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A0AEC0]" size={20} />
+      {/* SEARCH */}
+      <div className="relative w-full md:max-w-md">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2" size={20} />
         <input
           type="text"
-          placeholder="Cari nama atau perusahaan..."
+          placeholder="Cari nama atau email..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full pl-10 pr-4 py-2 bg-white border border-[#CBD5E0] rounded-lg focus:ring-2 focus:ring-[#3182CE] focus:border-[#3182CE] outline-none text-[#2D3748]"
+          className="w-full pl-10 pr-4 py-2 border rounded-lg"
         />
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-[#CBD5E0] overflow-hidden">
-        <table className="w-full text-left">
-            <thead className="bg-[#F7FAFC] border-b border-[#E2E8F0]">
-                <tr>
-                    <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Nama</th>
-                    <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Email</th>
-                    <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Kontak</th>
-                    <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Role</th>
-                    <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase text-right">Aksi</th>
-                </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
-                {AccountClient?.filter(acc => acc.role === 'ROLE_CLIENT').map(u => (
-                    <tr key={u.id} className="hover:bg-[#F7FAFC] transition-colors">
-                        <td className="px-6 py-4 font-medium text-[#2D3748]">{u.username}</td>
-                        <td className="px-6 py-4 text-[#4A5568] flex items-center gap-2">
-                            <Building2 size={14} className="text-[#CBD5E0]" /> {u.email}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-[#718096]">
-                            <div className="flex flex-col gap-1">
-                                <span className="flex items-center gap-1"><Mail size={12}/> {u.email}</span>
-                                <span className="flex items-center gap-1"><Phone size={12}/> {u.phoneNumber}</span>
-                            </div>
-                        </td>
-                        <td className="px-6 py-4">
-                            <span className={`px-2 py-1 text-xs rounded-full font-bold bg-green-100 text-green-700`}>
-                              {u.role}
-                            </span>
-                        </td>
-                    </tr>
-                ))}
-                  {AccountClient?.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-[#A0AEC0]">User tidak ditemukan.</td>
-                </tr>
-              )}
-            </tbody>
+      {/* TABLE */}
+      <div className="bg-white rounded-xl shadow-sm border overflow-x-auto">
+        <table className="w-full min-w-[700px]">
+          <thead className="bg-[#F7FAFC]">
+            <tr>
+              <th className="px-6 py-4 text-left">Nama</th>
+              <th className="px-6 py-4 text-left">Email</th>
+              <th className="px-6 py-4 text-left">Kontak</th>
+              <th className="px-6 py-4 text-left">Role</th>
+              <th className="px-6 py-4 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {filteredUsers.map((u) => (
+              <tr key={u.id} className="hover:bg-gray-50">
+                <td className="px-6 py-4 font-semibold">{u.username}</td>
+                <td className="px-6 py-4">{u.email}</td>
+                <td className="px-6 py-4 text-sm">{u.phoneNumber}</td>
+                <td className="px-6 py-4">
+                  <span className="px-2 py-1 text-xs font-bold bg-green-100 text-green-700 rounded-full">
+                    {u.role}
+                  </span>
+                </td>
+                <td className="px-6 py-4">
+                  <div className="flex justify-end gap-3">
+                    <button
+                      onClick={() => handleDelete(u.id)}
+                      className="text-red-600 text-sm flex items-center gap-1"
+                    >
+                      <Trash2 size={16} /> Hapus
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+
+            {filteredUsers.length === 0 && (
+              <tr>
+                <td colSpan={5} className="text-center py-8 text-gray-400">
+                  User tidak ditemukan
+                </td>
+              </tr>
+            )}
+          </tbody>
         </table>
+
+        {/* PAGINATION */}
+        {meta.totalPages > 1 && (
+          <div className="flex flex-wrap justify-center md:justify-end gap-2 p-4">
+            <button
+              disabled={!meta.hasPreviousPage}
+              onClick={() =>
+                setMeta((prev) => ({ ...prev, page: prev.page - 1 }))
+              }
+              className="px-3 py-1 border rounded disabled:opacity-50"
+            >
+              Prev
+            </button>
+
+            {Array.from({ length: meta.totalPages }).map((_, i) => (
+              <button
+                key={i}
+                onClick={() =>
+                  setMeta((prev) => ({ ...prev, page: i + 1 }))
+                }
+                className={`px-3 py-1 rounded ${
+                  meta.page === i + 1
+                    ? "bg-blue-600 text-white"
+                    : "border"
+                }`}
+              >
+                {i + 1}
+              </button>
+            ))}
+
+            <button
+              disabled={!meta.hasNextPage}
+              onClick={() =>
+                setMeta((prev) => ({ ...prev, page: prev.page + 1 }))
+              }
+              className="px-3 py-1 border rounded disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+        )}
       </div>
     </div>
-  )
+  );
 }

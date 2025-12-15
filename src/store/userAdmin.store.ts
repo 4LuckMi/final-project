@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { createAccountAdmin, deleteAccount, getAllUser, updateAccount } from "../services/accountUserService";
-import type { Paging } from "./types/api.types";
+import type { ApiResponse, Paging } from "./types/api.types";
 import type { AccountAdminRequest, AllDataUser } from "./types/allUser";
 
 type DataUserState= {
@@ -8,7 +8,7 @@ type DataUserState= {
     dataUserReq: AccountAdminRequest | null;
     isLoading: boolean;
     error: string;
-    fetchDataUser: (page: Paging) => Promise<void>;
+    fetchDataUser: (page: Paging) => Promise<ApiResponse<AllDataUser[]>>;
     createHandler: (dataUser: AccountAdminRequest) => Promise<void>;
     updateHandler: (id: number, dataUser: AccountAdminRequest)=> Promise<void>;
     deleteHandler: (id: number) => Promise<void>;
@@ -32,9 +32,11 @@ export const useDataUserStore = create<DataUserState>((set) => ({
                 isLoading: false,
                 error: ""
             });
+            return response;
         } catch (error: any) {
             console.error("❌ Gagal Fetch Talent:", error);
             set({ isLoading: false, error: "Gagal mengambil data" });
+            throw error;
         }
     },
     createHandler: async (dataUser: AccountAdminRequest) => {

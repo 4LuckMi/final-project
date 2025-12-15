@@ -94,20 +94,22 @@ export default function SideBar() {
                         <span>Transaksi</span>
                     </NavLink>
 
-                    <div className="pt-4 pb-2 px-4 text-xs font-bold text-[#718096] uppercase tracking-wider">
-                        System
-                    </div>
-
-                    <NavLink to="/admins" className={navClass} onClick={handleNavigation}>
-                        <Shield size={20} />
-                        <span>Admin Accounts</span>
-                    </NavLink>
-
                     {user?.role === 'ROLE_SUPERADMIN' && (
-                        <NavLink to="/users" className={navClass} onClick={handleNavigation}>
-                            <UserCircle size={20} />
-                            <span>User List</span>
-                        </NavLink>
+                        <>
+                            <div className="pt-4 pb-2 px-4 text-xs font-bold text-[#718096] uppercase tracking-wider">
+                                System
+                            </div>
+
+                            <NavLink to="/admins" className={navClass} onClick={handleNavigation}>
+                                <Shield size={20} />
+                                <span>Admin Accounts</span>
+                            </NavLink>
+
+                            <NavLink to="/users" className={navClass} onClick={handleNavigation}>
+                                    <UserCircle size={20} />
+                                    <span>User List</span>
+                            </NavLink>
+                        </>
                     )}
                 </nav>
 
