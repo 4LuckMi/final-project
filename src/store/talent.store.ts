@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { TalentRequest, TalentResponse } from "./types/talent";
-import type { Paging } from "./types/api.types";
+import type { ApiResponse, Paging } from "./types/api.types";
 import { createTalent, deleteTalent, getTalents, updateTalent } from "../services/talentService";
 
 type TalentState = {
@@ -8,7 +8,7 @@ type TalentState = {
     talentReq: TalentRequest | null;
     isLoading: boolean;
     error: string;
-    fetchTalent: (page: Paging) => Promise<void>;
+    fetchTalent: (page: Paging) => Promise<ApiResponse<TalentResponse[]>>;
     createHandler: (talent: TalentRequest) => Promise<void>;
     updateHandler: (id: number, talent: TalentRequest) => Promise<void>;
     deleteHandler: (id: number) => Promise<void>;
@@ -22,20 +22,28 @@ export const useTalentStore = create<TalentState>((set) => ({
     error: "",
     
     fetchTalent: async (page) => {
-        set({ isLoading: true, error: "" });
-        try {
-            const response = await getTalents(page);
-            const talentsArray = response?.data || [];
-            console.log("✅ Data berhasil diambil dari API:", talentsArray);
-            set({ 
-                talents: talentsArray,
-                isLoading: false,
-                error: ""
-            });
-        } catch (error: any) {
-            console.error("❌ Gagal Fetch Talent:", error);
-            set({ isLoading: false, error: "Gagal mengambil data" });
-        }
+      set({ isLoading: true, error: "" });
+
+      try {
+        const response = await getTalents(page);
+
+        set({
+          talents: response.data,
+          isLoading: false,
+          error: "",
+        });
+
+        return response; // 🔥 WAJIB
+      } catch (error: any) {
+        console.error("❌ Gagal Fetch Talent:", error);
+
+        set({
+          isLoading: false,
+          error: "Gagal mengambil data",
+        });
+
+        throw error;
+      }
     },
     createHandler: async (talent: TalentRequest) => {
       set({ isLoading: true, error: "" });
@@ -59,27 +67,27 @@ export const useTalentStore = create<TalentState>((set) => ({
       }
     },
     updateHandler: async (id: number, talent: TalentRequest) => {
-       set({ isLoading: true, error: "" });
-    try {
-      const res = await updateTalent(id, talent);
+      set({ isLoading: true, error: "" });
+      try {
+        const res = await updateTalent(id, talent);
 
-      set((state) => ({
-        talents: state.talents
-          ? state.talents.map((t) =>
-              t.id === id ? res.data : t
-            )
-          : state.talents,
-        isLoading: false,
-      }));
-    } catch (err: any) {
-      set({
-        isLoading: false,
-        error:
-          err?.response?.data?.message ||
-          "Update talent gagal",
-      });
-      throw err;
-    }
+        set((state) => ({
+          talents: state.talents
+            ? state.talents.map((t) =>
+                t.id === id ? res.data : t
+              )
+            : state.talents,
+          isLoading: false,
+        }));
+      } catch (err: any) {
+        set({
+          isLoading: false,
+          error:
+            err?.response?.data?.message ||
+            "Update talent gagal",
+        });
+        throw err;
+      }
   },
   deleteHandler: async (id: number) => {
     set({ isLoading: true, error: "" });

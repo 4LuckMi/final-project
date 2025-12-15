@@ -69,19 +69,11 @@ export default function AccountCLient(){
                               {u.role}
                             </span>
                         </td>
-                        {/* <td className="px-6 py-4 text-right">
-                            <button 
-                                onClick={() => deleteClientUser(u.id)}
-                                className="text-red-500 hover:text-red-700 p-2 hover:bg-red-50 rounded-full transition-colors"
-                            >
-                                <Trash2 size={18} />
-                            </button>
-                        </td> */}
                     </tr>
                 ))}
-                 {AccountClient?.length === 0 && (
+                  {AccountClient?.length === 0 && (
                 <tr>
-                   <td colSpan={6} className="px-6 py-8 text-center text-[#A0AEC0]">User tidak ditemukan.</td>
+                  <td colSpan={6} className="px-6 py-8 text-center text-[#A0AEC0]">User tidak ditemukan.</td>
                 </tr>
               )}
             </tbody>

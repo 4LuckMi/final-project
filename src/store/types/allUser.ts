@@ -13,10 +13,12 @@ export interface AllDataUser {
     updatedAt: string;
 }
 
+
 export interface AccountAdminRequest {
     userName: string;
     email: string;
     phoneNumber: string;
     password: string;
-    role: string;
+    role: role_admin;
+    profileRequest: null;
 }

@@ -1,159 +1,311 @@
-import { Plus, User, Shield, X } from "lucide-react";
+import { Plus, User, Shield, X, Edit, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useApp } from "../../contexts/AppContext";
-import type { AdminAccount, roleAdmin } from "../../store/types/userAdmin";
 import { useDataUserStore } from "../../store/userAdmin.store";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import type { AccountAdminRequest } from "../../store/types/allUser";
+import { useAuthStore } from "../../store/auth.store";
 
-export default function AdminAccountPage(){
-    const { addAdminAccount, user } = useApp();
-    const AccountDataUser = useDataUserStore((state) => state.dataUsers)
-    const fetchDataUsers = useDataUserStore(state => state.fetchDataUser);
+export default function AdminAccountPage() {
+  const {
+    dataUsers,
+    fetchDataUser,
+    createHandler,
+    updateHandler,
+    deleteHandler,
+    isLoading,
+  } = useDataUserStore();
 
-    useEffect(() => {
-        if(!AccountDataUser){
-            fetchDataUsers({
-                page: 1, size: 15,
-                totalItems: 0,
-                totalPages: 0,
-                hasNextPage: false,
-                hasPreviousPage: false
-            })
-        }
-    })
+  const {user} = useAuthStore();
 
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [formData, setFormData] = useState({
-        username: '',
-        password: '',
-        name: '',
-        role: 'admin' as roleAdmin
+  const isSuperAdmin = dataUsers?.filter(
+    (u) => u.role === "ROLE_SUPERADMIN"
+  );
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [deleteId, setDeleteId] = useState<number | null>(null);
+
+  const { register, handleSubmit, reset } =
+    useForm<AccountAdminRequest>();
+
+  /* ================= FETCH DATA ================= */
+  useEffect(() => {
+    if (!dataUsers) {
+      fetchDataUser({
+        page: 1,
+        size: 15,
+        totalItems: 0,
+        totalPages: 0,
+        hasNextPage: false,
+        hasPreviousPage: false,
+      });
+    }
+  }, [dataUsers, fetchDataUser]);
+
+  /* ================= CREATE / UPDATE ================= */
+  const onSubmit: SubmitHandler<AccountAdminRequest> = async (
+    data
+  ) => {
+    try {
+      const payload: AccountAdminRequest = {
+        ...data,
+        profileRequest: null, // 🔥 FIX UTAMA
+      };
+
+      if (editingId) {
+        await updateHandler(editingId, payload);
+      } else {
+        await createHandler(payload);
+      }
+
+      reset();
+      setEditingId(null);
+      setIsModalOpen(false);
+    } catch (error) {
+      alert("Gagal menyimpan data admin");
+    }
+  };
+
+  /* ================= EDIT ================= */
+  const handleEdit = (acc: any) => {
+    setEditingId(acc.id);
+    reset({
+      userName: acc.username,
+      email: acc.email,
+      role: acc.role,
+      profileRequest: null, // 🔥 WAJIB
     });
+    setIsModalOpen(true);
+  };
 
-    const handleSave = (e: React.FormEvent) => {
-        e.preventDefault();
-        const newAdmin: AdminAccount = {
-            id: Date.now().toString(),
-            username: formData.username,
-            password: formData.password,
-            name: formData.name,
-            role: formData.role,
-            lastLogin: '-'
-        };
-        addAdminAccount(newAdmin);
-        setIsModalOpen(false);
-        setFormData({ username: '', password: '', name: '', role: 'admin' });
-    };
+  /* ================= DELETE ================= */
+  const openDelete = (id: number) => {
+    setDeleteId(id);
+    setIsDeleteOpen(true);
+  };
 
-    const isSuperAdmin = user?.role === 'super_admin';
+  const confirmDelete = async () => {
+    if (!deleteId) return;
+    await deleteHandler(deleteId);
+    setDeleteId(null);
+    setIsDeleteOpen(false);
+  };
 
-    return (
-        <div className="space-y-6 mx-10">
-        <div className="flex justify-between items-center">
-            <div>
-            <h2 className=" font-bold text-[#2D3748] text-4xl">Manajemen Admin</h2>
-            <p className="text-[#718096] text-sm">Kelola akses staff dan administrator.</p>
-            </div>
-            {isSuperAdmin && (
-                <button
-                onClick={() => setIsModalOpen(true)}
-                className="bg-[#3182CE] text-white px-4 py-2 rounded-lg hover:bg-[#2B6CB0] hover:shadow-lg transition-all flex items-center gap-2 border border-[#2c5282]"
-                >
-                <Plus size={18} />
-                Tambah Admin
-                </button>
-            )}
+  const admins = dataUsers?.filter(
+    (u) => u.role === "ROLE_ADMIN" || u.role === "ROLE_SUPERADMIN"
+  );
+
+  return (
+    <div className="space-y-6 mx-10">
+      {/* ================= HEADER ================= */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="font-bold text-[#2D3748] text-4xl">
+            Manajemen Admin
+          </h2>
+          <p className="text-[#718096] text-sm">
+            Kelola akses staff dan administrator.
+          </p>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-[#CBD5E0] overflow-hidden">
-            <table className="w-full text-left">
-                <thead className="bg-[#F7FAFC] border-b border-[#E2E8F0]">
-                    <tr>
-                        <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Nama</th>
-                        <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Email</th>
-                        <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Role</th>
-                        <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Terakhir Login</th>
-                        {/* {isSuperAdmin && <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase text-right">Aksi</th>} */}
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E2E8F0]">
-                    {AccountDataUser?.filter(acc => acc.role === 'ROLE_SUPERADMIN' || acc.role === 'ROLE_ADMIN').map(acc => (
-                        <tr key={acc.id} className="hover:bg-[#F7FAFC] transition-colors">
-                            <td className="px-6 py-4">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-[#E2E8F0] flex items-center justify-center text-[#4A5568]">
-                                        <User size={16} />
-                                    </div>
-                                    <span className="font-medium text-[#2D3748]">{acc.username}</span>
-                                </div>
-                            </td>
-                            <td className="px-6 py-4 text-[#4A5568]">{acc.email}</td>
-                            <td className="px-6 py-4">
-                                <span className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full w-fit ${
-                                    acc.role === 'ROLE_SUPERADMIN' 
-                                    ? 'bg-purple-100 text-purple-700 border border-purple-200' 
-                                    : 'bg-blue-100 text-blue-700 border border-blue-200'
-                                }`}>
-                                    <Shield size={10} />
-                                    {acc.role === 'ROLE_SUPERADMIN' ? 'Super Admin' : 'Admin'}
-                                </span>
-                            </td>
-                            <td className="px-6 py-4 text-sm text-[#718096]">{acc.email}</td>
-                            {/* {isSuperAdmin && (
-                                <td className="px-6 py-4 text-right">
-                                    {acc.username !== user?.username && (
-                                        <button 
-                                            onClick={() => deleteAdminAccount(acc.)}
-                                            className="text-red-500 hover:text-red-700 p-2 hover:bg-red-50 rounded-full transition-colors"
-                                            title="Hapus Akun"
-                                        >
-                                            <Trash2 size={18} />
-                                        </button>
-                                    )}
-                                </td>
-                            )} */}
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-
-        {isModalOpen && (
-            <div className="fixed inset-0 bg-[#1A202C]/70 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl w-full max-w-md border border-[#CBD5E0]">
-                <div className="p-6 border-b border-[#E2E8F0] flex justify-between items-center">
-                <h3 className="text-xl font-bold text-[#2D3748]">Tambah Akun Admin</h3>
-                <button onClick={() => setIsModalOpen(false)} className="text-[#A0AEC0] hover:text-[#2D3748]">
-                    <X size={24} />
-                </button>
-                </div>
-                
-                <form onSubmit={handleSave} className="p-6 space-y-4">
-                    <div>
-                        <label className="block text-sm font-medium text-[#2D3748] mb-1">Nama Lengkap</label>
-                        <input type="text" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-3 py-2 border border-[#CBD5E0] rounded-lg outline-none focus:border-[#D4AF37]" />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-[#2D3748] mb-1">Username</label>
-                        <input type="text" required value={formData.username} onChange={e => setFormData({...formData, username: e.target.value})} className="w-full px-3 py-2 border border-[#CBD5E0] rounded-lg outline-none focus:border-[#D4AF37]" />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-[#2D3748] mb-1">Password</label>
-                        <input type="password" required value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} className="w-full px-3 py-2 border border-[#CBD5E0] rounded-lg outline-none focus:border-[#D4AF37]" />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-[#2D3748] mb-1">Role</label>
-                        <select value={formData.role} onChange={e => setFormData({...formData, role: e.target.value as roleAdmin})} className="w-full px-3 py-2 border border-[#CBD5E0] rounded-lg outline-none focus:border-[#D4AF37]">
-                            <option value="admin">Admin</option>
-                            <option value="super_admin">Super Admin</option>
-                        </select>
-                    </div>
-                    <button type="submit" className="w-full py-2 bg-[#D4AF37] text-white font-bold rounded-lg hover:bg-[#B7791F] transition-colors mt-4">
-                        Simpan
-                    </button>
-                </form>
-            </div>
-            </div>
+        {user?.role === "ROLE_SUPERADMIN" && (
+          <button
+            onClick={() => {
+              reset({
+                userName: "",
+                email: "",
+                role: "ROLE_ADMIN",
+                profileRequest: null, // 🔥
+              });
+              setEditingId(null);
+              setIsModalOpen(true);
+            }}
+            className="bg-[#3182CE] text-white px-4 py-2 rounded-lg flex items-center gap-2"
+          >
+            <Plus size={18} /> Tambah Admin
+          </button>
         )}
+      </div>
+
+      {/* ================= TABLE ================= */}
+      <div className="bg-white rounded-xl border overflow-hidden">
+        <table className="w-full text-left">
+          <thead className="bg-[#F7FAFC] border-b">
+            <tr>
+              <th className="px-6 py-4 text-xs font-semibold uppercase">
+                Username
+              </th>
+              <th className="px-6 py-4 text-xs font-semibold uppercase">
+                Email
+              </th>
+              <th className="px-6 py-4 text-xs font-semibold uppercase">
+                Role
+              </th>
+              {isSuperAdmin && (
+                <th className="px-6 py-4 text-xs font-semibold uppercase text-right">
+                  Aksi
+                </th>
+              )}
+            </tr>
+          </thead>
+
+          <tbody className="divide-y">
+            {admins?.map((acc) => (
+              <tr key={acc.id} className="hover:bg-[#F7FAFC]">
+                <td className="px-6 py-4 flex items-center gap-2">
+                  <User size={16} />
+                  {acc.username}
+                </td>
+                <td className="px-6 py-4">{acc.email}</td>
+                <td className="px-6 py-4">
+                  <span
+                    className={`px-2 py-1 text-xs rounded-full flex items-center gap-1 w-fit ${
+                      acc.role === "ROLE_SUPERADMIN"
+                        ? "bg-purple-100 text-purple-700"
+                        : "bg-blue-100 text-blue-700"
+                    }`}
+                  >
+                    <Shield size={12} />
+                    {acc.role === "ROLE_SUPERADMIN"
+                      ? "Super Admin"
+                      : "Admin"}
+                  </span>
+                </td>
+                {}
+                {user?.role === "ROLE_SUPERADMIN" && (
+                  <td className="px-6 py-4 text-right space-x-2">
+                    <button
+                      onClick={() => handleEdit(acc)}
+                      className="p-2 hover:bg-blue-50 rounded"
+                    >
+                      <Edit size={16} />
+                    </button>
+                    <button
+                      onClick={() => openDelete(acc.id)}
+                      className="p-2 hover:bg-red-50 rounded text-red-600"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </td>
+                )}
+              </tr>
+            ))}
+
+            {admins?.length === 0 && (
+              <tr>
+                <td
+                  colSpan={4}
+                  className="text-center py-8 text-gray-400"
+                >
+                  Data admin kosong
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {isModalOpen && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl w-full max-w-md">
+            <div className="p-6 border-b flex justify-between">
+              <h3 className="font-bold text-lg">
+                {editingId ? "Edit Admin" : "Tambah Admin"}
+              </h3>
+              <button onClick={() => setIsModalOpen(false)}>
+                <X />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="p-6 space-y-4"
+            >
+              <input
+                {...register("userName", { required: true })}
+                placeholder="Username"
+                className="w-full border p-2 rounded"
+              />
+
+              <input
+                {...register("email", { required: true })}
+                placeholder="Email"
+                className="w-full border p-2 rounded"
+              />
+
+               <input
+                {...register("phoneNumber", { required: true })}
+                placeholder="Nomor Telepon"
+                className="w-full border p-2 rounded"
+              />
+
+              {!editingId && (
+                <input
+                  type="password"
+                  {...register("password", { required: true })}
+                  placeholder="Password"
+                  className="w-full border p-2 rounded"
+                />
+              )}
+
+              <select
+                {...register("role")}
+                className="w-full border p-2 rounded"
+              >
+                <option value="ROLE_ADMIN">Admin</option>
+                <option value="ROLE_SUPERADMIN">Super Admin</option>
+              </select>
+
+              <div className="flex justify-end gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="border px-4 py-2 rounded"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="bg-blue-600 text-white px-6 py-2 rounded"
+                >
+                  Simpan
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-    );
+      )}
+
+      {/* ================= MODAL DELETE ================= */}
+      {isDeleteOpen && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 w-full max-w-sm">
+            <h3 className="font-bold text-red-600 text-lg">
+              Hapus Admin?
+            </h3>
+            <p className="text-gray-500 mt-2">
+              Data tidak dapat dikembalikan.
+            </p>
+
+            <div className="flex justify-end gap-3 mt-6">
+              <button
+                onClick={() => setIsDeleteOpen(false)}
+                className="border px-4 py-2 rounded"
+              >
+                Batal
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="bg-red-600 text-white px-4 py-2 rounded"
+              >
+                Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
