@@ -65,7 +65,7 @@ export default function ManageTalent() {
     register,
     handleSubmit,
     reset,
-    formState: { isSubmitting },
+    formState: { errors, isSubmitting },
   } = useForm<TalentRequest>();
 
   const onSubmit: SubmitHandler<TalentRequest> = async (data) => {
@@ -292,6 +292,7 @@ export default function ManageTalent() {
 
             <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-4">
               <input {...register("name", { required: true })} placeholder="Nama Talent" className="w-full border p-2 rounded" />
+              {errors.name && <p className="text-red-600">Mohon diisi nama talent</p>}
               <select
                 {...register("genre", { required: true })}
                 className="w-full border p-2 rounded"
@@ -313,9 +314,12 @@ export default function ManageTalent() {
                 <option value="GROUP">Group</option>
                 <option value="SOLO">Solo</option>
               </select>
+              {errors.category && <p className="text-red-600">Mohon pilih kategori</p>}
 
               <input type="number" {...register("hourlyRate", { required: true })} placeholder="Tarif per Jam" className="w-full border p-2 rounded" />
               <textarea {...register("description")} rows={4} placeholder="Deskripsi" className="w-full border p-2 rounded" />
+              {errors.description && <p className="text-red-600">Mohon isi tarif</p>}
+
 
               <div className="flex justify-end gap-3">
                 <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 border rounded">

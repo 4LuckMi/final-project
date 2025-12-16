@@ -227,18 +227,28 @@ export default function AdminAccountPage() {
                 placeholder="Username"
                 className="w-full border p-2 rounded"
               />
+              {errors.userName && (
+                <p className="text-red-600">Mohon isi username</p>
+              )}
 
               <input
                 {...register("email", { required: true })}
                 placeholder="Email"
                 className="w-full border p-2 rounded"
               />
+              {errors.email && (
+                <p className="text-red-600">Mohon isi email</p>
+              )}
 
                <input
                 {...register("phoneNumber", { required: true })}
                 placeholder="Nomor Telepon"
                 className="w-full border p-2 rounded"
               />
+              {errors.phoneNumber && (
+                <p className="text-red-600">Mohon isi nomor telepon. Contoh: 084455 atau 62889076</p>
+              )}
+
 
               {!editingId && (
                 <input
@@ -247,6 +257,9 @@ export default function AdminAccountPage() {
                   placeholder="Password"
                   className="w-full border p-2 rounded"
                 />
+              )}
+              {errors.password && (
+                <p className="text-red-600">Mohon isi password</p>
               )}
 
               <input type="hidden" 
