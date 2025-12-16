@@ -81,6 +81,7 @@ export default function Transaction(){
           <table className="w-full text-left">
             <thead className="bg-[#F7FAFC] border-b border-[#E2E8F0]">
               <tr>
+                <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">No</th>
                 <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">ID Transaksi</th>
                 <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Keterangan</th>
                 <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Tanggal</th>
@@ -90,8 +91,9 @@ export default function Transaction(){
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
-              {filteredTransactions.map(tx => (
+              {filteredTransactions.map((tx, index) => (
                 <tr key={tx.id} className="hover:bg-[#F7FAFC] transition-colors">
+                  <td className="px-6 py-4 font-mono text-sm text-[#2D3748]">{index + 1}</td>
                   <td className="px-6 py-4 font-mono text-sm text-[#2D3748]">{tx.id}</td>
                   <td className="px-6 py-4">
                     <p className="font-medium text-[#2D3748]">{tx.description}</p>

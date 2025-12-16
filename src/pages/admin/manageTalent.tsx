@@ -123,8 +123,17 @@ export default function ManageTalent() {
           <h2 className="text-4xl font-bold text-[#2D3748]">Daftar Talent</h2>
           <p className="text-[#718096]">Kelola data artis dan penampil</p>
         </div>
+      </div>
 
-        <button
+      {/* SEARCH */}
+      <div className="flex justify-between">
+        <input
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        placeholder="Cari talent..."
+        className="w-full max-w-md border px-4 py-2 rounded-lg"
+      />
+      <button
           onClick={() => {
             reset();
             setEditingId(null);
@@ -136,14 +145,7 @@ export default function ManageTalent() {
           Tambah Talent
         </button>
       </div>
-
-      {/* SEARCH */}
-      <input
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        placeholder="Cari talent..."
-        className="w-full max-w-md border px-4 py-2 rounded-lg"
-      />
+      
 
       {/* TABLE */}
       <div className="bg-white rounded-xl shadow border overflow-x-auto">
