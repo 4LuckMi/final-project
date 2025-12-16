@@ -26,7 +26,7 @@ export default function AdminAccountPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
 
-  const { register, handleSubmit, reset } =
+  const { register, handleSubmit, reset , formState: { errors }} =
     useForm<AccountAdminRequest>();
 
   /* ================= FETCH DATA ================= */
@@ -249,13 +249,13 @@ export default function AdminAccountPage() {
                 />
               )}
 
-              <select
-                {...register("role")}
-                className="w-full border p-2 rounded"
-              >
-                <option value="ROLE_ADMIN">Admin</option>
-                <option value="ROLE_SUPERADMIN">Super Admin</option>
-              </select>
+              <input type="hidden" 
+              {...register("role", { required: true })}
+              placeholder="Role"
+              value="ROLE_ADMIN"
+              disabled
+              className="w-full border p-2 rounded"
+              />
 
               <div className="flex justify-end gap-3 pt-4">
                 <button

@@ -29,3 +29,15 @@ export async function deleteTalent(id: number): Promise<ApiResponse<TalentRespon
   const response = await api.delete(`/talents/${id}`);
   return response.data;
 }
+
+export async function updateImageTalent(id: number, file: File): Promise<ApiResponse<TalentResponse>> {
+  const formImage = new FormData();
+  formImage.append("file", file);
+
+  const response = await api.post(`/talents/${id}/image`, formImage, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return response.data;
+}

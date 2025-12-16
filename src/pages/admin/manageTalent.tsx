@@ -4,11 +4,13 @@ import { useTalentStore } from "../../store/talent.store";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import type { TalentRequest } from "../../store/types/talent";
 import type { Paging } from "../../store/types/api.types";
+
+
 export default function ManageTalent() {
   const [searchTerm, setSearchTerm] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-
+  
   const {
     talents,
     isLoading,
@@ -17,6 +19,7 @@ export default function ManageTalent() {
     createHandler,
     updateHandler,
     deleteHandler,
+    updateImageHandler
   } = useTalentStore();
 
   const [Meta, setMeta] = useState<Paging>({
@@ -178,8 +181,27 @@ export default function ManageTalent() {
                           "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6"
                         }
                         alt={t.name}
-                        className="w-10 h-10 rounded-full object-cover"
+                        className="w-10 h-10 rounded-full object-cover cursor-pointer"
+                        onClick={() => {
+                          const fileInput = document.createElement("input");
+                          fileInput.type = "file";
+                          fileInput.accept = "image/*";
+
+                          fileInput.onchange = async (e: any) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+
+                            try {
+                              await updateImageHandler(t.id, file);
+                            } catch (err) {
+                              alert("Gagal upload gambar");
+                            }
+                          };
+
+                          fileInput.click();
+                        }}
                       />
+
                       <span>{t.name}</span>
                     </div>
                   </td>
@@ -212,7 +234,7 @@ export default function ManageTalent() {
         </table>
 
         {/* PAGINATION */}
-        {Meta.totalPages > 1 && (
+        {Meta.totalPages >= 1 && (
           <div className="flex justify-end items-center gap-2 p-4 border-t">
             <button
               disabled={!Meta.hasPreviousPage}
@@ -304,7 +326,8 @@ export default function ManageTalent() {
             </form>
           </div>
         </div>
-      )}
+      )}  
+
     </div>
   );
 }

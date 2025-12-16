@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { TalentRequest, TalentResponse } from "./types/talent";
 import type { ApiResponse, Paging } from "./types/api.types";
-import { createTalent, deleteTalent, getTalents, updateTalent } from "../services/talentService";
+import { createTalent, deleteTalent, getTalents, updateImageTalent, updateTalent } from "../services/talentService";
 
 type TalentState = {
     talents: TalentResponse[] | null;
@@ -12,6 +12,7 @@ type TalentState = {
     createHandler: (talent: TalentRequest) => Promise<void>;
     updateHandler: (id: number, talent: TalentRequest) => Promise<void>;
     deleteHandler: (id: number) => Promise<void>;
+    updateImageHandler: (id: number, file: File) => Promise<void>;
 }
 
 export const useTalentStore = create<TalentState>((set) => ({
@@ -70,7 +71,6 @@ export const useTalentStore = create<TalentState>((set) => ({
       set({ isLoading: true, error: "" });
       try {
         const res = await updateTalent(id, talent);
-
         set((state) => ({
           talents: state.talents
             ? state.talents.map((t) =>
@@ -110,4 +110,21 @@ export const useTalentStore = create<TalentState>((set) => ({
       throw err;
     }
   },
+  updateImageHandler: async (id: number, file: File) => {
+    set({ isLoading: true, error: "" });
+    try {
+      const res = await updateImageTalent(id, file);
+      set((state) => ({
+        talents: state.talents
+          ? state.talents.map((t) =>
+              t.id === id ? res.data : t
+            )
+          : state.talents,
+        isLoading: false,
+      }));
+    } catch (err: any) {
+      set({ isLoading: false, error: err?.response?.data?.message || "Update image talent gagal" });
+      throw err;
+    }
+  }
 }));

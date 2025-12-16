@@ -44,3 +44,7 @@ export interface TalentResponse {
     createdAt: string;
     updatedAt: string;
 }
+
+export interface ImgTalent  {
+  file: string;
+}
