@@ -14,7 +14,3 @@ export default defineConfig({
     }
   }
 })
-
-        // headers: {
-        //   'ngrok-skip-browser-warning': 'true'
-        // }
