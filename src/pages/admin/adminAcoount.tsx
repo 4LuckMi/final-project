@@ -97,11 +97,11 @@ export default function AdminAccountPage() {
   );
 
   return (
-    <div className="space-y-6 mx-10">
+    <div className="space-y-6 px-4 sm:px-6 lg:px-10">
       {/* ================= HEADER ================= */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div>
-          <h2 className="font-bold text-[#2D3748] text-4xl">
+          <h2 className="font-bold text-[#2D3748] text-2xl sm:text-3xl lg:text-4xl">
             Manajemen Admin
           </h2>
           <p className="text-[#718096] text-sm">
@@ -116,12 +116,14 @@ export default function AdminAccountPage() {
                 userName: "",
                 email: "",
                 role: "ROLE_ADMIN",
-                profileRequest: null, // 🔥
+                profileRequest: null,
               });
               setEditingId(null);
               setIsModalOpen(true);
             }}
-            className="bg-[#3182CE] text-white px-4 py-2 rounded-lg flex items-center gap-2"
+            className="bg-[#3182CE] text-white px-4 py-2 rounded-lg
+                       flex items-center gap-2
+                       w-full sm:w-auto justify-center"
           >
             <Plus size={18} /> Tambah Admin
           </button>
@@ -130,86 +132,104 @@ export default function AdminAccountPage() {
 
       {/* ================= TABLE ================= */}
       <div className="bg-white rounded-xl border overflow-hidden">
-        <table className="w-full text-left">
-          <thead className="bg-[#F7FAFC] border-b">
-            <tr>
-              <th className="px-6 py-4 text-xs font-semibold uppercase">
-                Username
-              </th>
-              <th className="px-6 py-4 text-xs font-semibold uppercase">
-                Email
-              </th>
-              <th className="px-6 py-4 text-xs font-semibold uppercase">
-                Role
-              </th>
-              {isSuperAdmin && (
-                <th className="px-6 py-4 text-xs font-semibold uppercase text-right">
-                  Aksi
+        <div className="overflow-x-auto">
+          <table className="w-full text-left">
+            <thead className="bg-[#F7FAFC] border-b hidden md:table-header-group">
+              <tr>
+                <th className="px-6 py-4 text-xs font-semibold uppercase">
+                  No
                 </th>
-              )}
-            </tr>
-          </thead>
-
-          <tbody className="divide-y">
-            {admins?.map((acc) => (
-              <tr key={acc.id} className="hover:bg-[#F7FAFC]">
-                <td className="px-6 py-4 flex items-center gap-2">
-                  <User size={16} />
-                  {acc.username}
-                </td>
-                <td className="px-6 py-4">{acc.email}</td>
-                <td className="px-6 py-4">
-                  <span
-                    className={`px-2 py-1 text-xs rounded-full flex items-center gap-1 w-fit ${
-                      acc.role === "ROLE_SUPERADMIN"
-                        ? "bg-purple-100 text-purple-700"
-                        : "bg-blue-100 text-blue-700"
-                    }`}
-                  >
-                    <Shield size={12} />
-                    {acc.role === "ROLE_SUPERADMIN"
-                      ? "Super Admin"
-                      : "Admin"}
-                  </span>
-                </td>
-                {}
-                {user?.role === "ROLE_SUPERADMIN" && (
-                  <td className="px-6 py-4 text-right space-x-2">
-                    <button
-                      onClick={() => handleEdit(acc)}
-                      className="p-2 hover:bg-blue-50 rounded"
-                    >
-                      <Edit size={16} />
-                    </button>
-                    <button
-                      onClick={() => openDelete(acc.id)}
-                      className="p-2 hover:bg-red-50 rounded text-red-600"
-                    >
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
+                <th className="px-6 py-4 text-xs font-semibold uppercase">
+                  Username
+                </th>
+                <th className="px-6 py-4 text-xs font-semibold uppercase">
+                  Email
+                </th>
+                <th className="px-6 py-4 text-xs font-semibold uppercase">
+                  Role
+                </th>
+                {isSuperAdmin && (
+                  <th className="px-6 py-4 text-xs font-semibold uppercase text-right">
+                    Aksi
+                  </th>
                 )}
               </tr>
-            ))}
+            </thead>
 
-            {admins?.length === 0 && (
-              <tr>
-                <td
-                  colSpan={4}
-                  className="text-center py-8 text-gray-400"
+            <tbody className="divide-y">
+              {admins?.map((acc) => (
+                <tr
+                  key={acc.id}
+                  className="hover:bg-[#F7FAFC] flex flex-col md:table-row border-b md:border-none"
                 >
-                  Data admin kosong
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                  <td className="px-4 py-3 md:px-6 md:py-4 items-center">
+                    <span className="font-medium">{acc.id + 1}</span>
+                  </td>
+                  <td className="px-4 py-3 md:px-6 md:py-4 flex items-center gap-2">
+                    <User size={16} />
+                    <span className="font-medium">{acc.username}</span>
+                  </td>
+
+                  <td className="px-4 py-3 md:px-6 md:py-4 text-sm text-gray-600">
+                    <span className="md:hidden font-semibold">Email: </span>
+                    {acc.email}
+                  </td>
+
+                  <td className="px-4 py-3 md:px-6 md:py-4">
+                    <span
+                      className={`px-2 py-1 text-xs rounded-full
+                                  inline-flex items-center gap-1 w-fit ${
+                        acc.role === "ROLE_SUPERADMIN"
+                          ? "bg-purple-100 text-purple-700"
+                          : "bg-blue-100 text-blue-700"
+                      }`}
+                    >
+                      <Shield size={12} />
+                      {acc.role === "ROLE_SUPERADMIN"
+                        ? "Super Admin"
+                        : "Admin"}
+                    </span>
+                  </td>
+
+                  {user?.role === "ROLE_SUPERADMIN" && (
+                    <td className="px-4 py-3 md:px-6 md:py-4 flex md:table-cell justify-end gap-2 text-right">
+                      <button
+                        onClick={() => handleEdit(acc)}
+                        className="p-2 hover:bg-blue-50 rounded"
+                      >
+                        <Edit size={16} />
+                      </button>
+                      <button
+                        onClick={() => openDelete(acc.id)}
+                        className="p-2 hover:bg-red-50 rounded text-red-600"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  )}
+                </tr>
+              ))}
+
+              {admins?.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={4}
+                    className="text-center py-8 text-gray-400"
+                  >
+                    Data admin kosong
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
+      {/* MODAL UPDATE / CREATE */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl w-full max-w-md">
-            <div className="p-6 border-b flex justify-between">
+          <div className="bg-white rounded-xl w-full mx-4 sm:max-w-md">
+            <div className="p-4 sm:p-6 border-b flex justify-between">
               <h3 className="font-bold text-lg">
                 {editingId ? "Edit Admin" : "Tambah Admin"}
               </h3>
@@ -220,54 +240,65 @@ export default function AdminAccountPage() {
 
             <form
               onSubmit={handleSubmit(onSubmit)}
-              className="p-6 space-y-4"
+              className="p-4 sm:p-6 space-y-3 sm:space-y-4"
             >
-              <input
-                {...register("userName", { required: true })}
-                placeholder="Username"
-                className="w-full border p-2 rounded"
-              />
-              {errors.userName && (
-                <p className="text-red-600">Mohon isi username</p>
-              )}
-
-              <input
-                {...register("email", { required: true })}
-                placeholder="Email"
-                className="w-full border p-2 rounded"
-              />
-              {errors.email && (
-                <p className="text-red-600">Mohon isi email</p>
-              )}
-
-               <input
-                {...register("phoneNumber", { required: true })}
-                placeholder="Nomor Telepon"
-                className="w-full border p-2 rounded"
-              />
-              {errors.phoneNumber && (
-                <p className="text-red-600">Mohon isi nomor telepon. Contoh: 084455 atau 62889076</p>
-              )}
-
-
-              {!editingId && (
+              {/* Username */}
+              <div className="space-y-1">
                 <input
-                  type="password"
-                  {...register("password", { required: true })}
-                  placeholder="Password"
+                  {...register("userName", { required: true })}
+                  placeholder="Username"
                   className="w-full border p-2 rounded"
                 />
-              )}
-              {errors.password && (
-                <p className="text-red-600">Mohon isi password</p>
+                {errors.userName && (
+                  <p className="text-red-600 text-xs">Isi username</p>
+                )}
+              </div>
+
+              {/* Email */}
+              <div className="space-y-1">
+                <input
+                  {...register("email", { required: true })}
+                  placeholder="Email"
+                  className="w-full border p-2 rounded"
+                />
+                {errors.email && (
+                  <p className="text-red-600 text-xs">Isi email</p>
+                )}
+              </div>
+
+              {/* Phone */}
+              <div className="space-y-1">
+                <input
+                  {...register("phoneNumber", { required: true })}
+                  placeholder="Nomor Telepon"
+                  className="w-full border p-2 rounded"
+                />
+                {errors.phoneNumber && (
+                  <p className="text-red-600 text-xs">
+                    Format: 081234455 / 621231231
+                  </p>
+                )}
+              </div>
+
+              {/* Password */}
+              {!editingId && (
+                <div className="space-y-1">
+                  <input
+                    type="password"
+                    {...register("password", { required: true })}
+                    placeholder="Password"
+                    className="w-full border p-2 rounded"
+                  />
+                  {errors.password && (
+                    <p className="text-red-600 text-xs">Isi password</p>
+                  )}
+                </div>
               )}
 
-              <input type="hidden" 
-              {...register("role", { required: true })}
-              placeholder="Role"
-              value="ROLE_ADMIN"
-              disabled
-              className="w-full border p-2 rounded"
+              <input
+                type="hidden"
+                {...register("role")}
+                value="ROLE_ADMIN"
               />
 
               <div className="flex justify-end gap-3 pt-4">
@@ -294,7 +325,7 @@ export default function AdminAccountPage() {
       {/* ================= MODAL DELETE ================= */}
       {isDeleteOpen && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-sm">
+          <div className="bg-white rounded-xl p-6 w-full mx-4 sm:max-w-sm">
             <h3 className="font-bold text-red-600 text-lg">
               Hapus Admin?
             </h3>

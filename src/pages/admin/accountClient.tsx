@@ -110,7 +110,7 @@ export default function AccountCLient() {
                       onClick={() => handleDelete(u.id)}
                       className="text-red-600 text-sm flex items-center gap-1"
                     >
-                      <Trash2 size={16} /> Hapus
+                      <Trash2 size={16} />
                     </button>
                   </div>
                 </td>
@@ -128,7 +128,7 @@ export default function AccountCLient() {
         </table>
 
         {/* PAGINATION */}
-        {meta.totalPages > 1 && (
+        {meta.totalPages >= 1 && (
           <div className="flex flex-wrap justify-center md:justify-end gap-2 p-4">
             <button
               disabled={!meta.hasPreviousPage}

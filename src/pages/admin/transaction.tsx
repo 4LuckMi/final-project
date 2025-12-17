@@ -22,17 +22,10 @@ export default function Transaction(){
           <h2 className="font-bold text-[#2D3748] text-4xl">Transaksi Keuangan</h2>
           <p className="text-[#718096] text-sm">Riwayat pembayaran masuk dan keluar.</p>
         </div>
-        <button 
-          onClick={handleExport}
-          className="bg-white text-[#2D3748] px-4 py-2 rounded-lg border border-[#CBD5E0] hover:bg-gray-50 transition-all flex items-center gap-2 shadow-sm active:scale-95"
-        >
-          <Download size={18} />
-          Export PDF
-        </button>
       </div>
 
-      <div className="flex gap-4 mb-4">
-        <div className="relative flex-1 max-w-md">
+      <div className="flex gap-4 mb-4 items-center justify-between">
+        <div className="relative flex-1 max-w-md ">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A0AEC0]" size={20} />
           <input
             type="text"
@@ -41,7 +34,15 @@ export default function Transaction(){
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-10 pr-4 py-2 bg-white border border-[#CBD5E0] rounded-lg focus:ring-2 focus:ring-[#3182CE] focus:border-[#3182CE] outline-none text-[#2D3748]"
           />
+          
         </div>
+        <button 
+          onClick={handleExport}
+          className="bg-white text-[#2D3748] px-4 py-2 rounded-lg border border-[#CBD5E0] hover:bg-gray-50 transition-all flex items-center gap-2 shadow-sm active:scale-95"
+        >
+          <Download size={18} />
+          Export PDF
+        </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">

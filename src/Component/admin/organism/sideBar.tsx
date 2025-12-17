@@ -73,21 +73,21 @@ export default function SideBar() {
                     {/* Tambahkan onClick handler untuk mobile navigation */}
                     <NavLink to="/dashboard" className={navClass} onClick={handleNavigation}>
                         <LayoutDashboard size={20} />
-                        <span>Dashboard</span>
+                        <span>Tampilan Data</span>
                     </NavLink>
 
                     <div className="pt-4 pb-2 px-4 text-xs font-bold text-[#718096] uppercase tracking-wider">
-                        Main Menu
+                        Menu Utama
                     </div>
 
                     <NavLink to="/talents" className={navClass} onClick={handleNavigation}>
                         <Users size={20} />
-                        <span>Manajemen Talent</span>
+                        <span>Talent Manajemen</span>
                     </NavLink>
                     {/* ... (Menu lainnya dengan handleNavigation) ... */}
                     <NavLink to="/bookings" className={navClass} onClick={handleNavigation}>
                         <Ticket size={20} />
-                        <span>Tiket & Booking</span>
+                        <span>Tiket & pemesanan</span>
                     </NavLink>
                     <NavLink to="/transactions" className={navClass} onClick={handleNavigation}>
                         <Wallet size={20} />
@@ -97,17 +97,17 @@ export default function SideBar() {
                     {user?.role === 'ROLE_SUPERADMIN' && (
                         <>
                             <div className="pt-4 pb-2 px-4 text-xs font-bold text-[#718096] uppercase tracking-wider">
-                                System
+                                Sistem
                             </div>
 
                             <NavLink to="/admins" className={navClass} onClick={handleNavigation}>
                                 <Shield size={20} />
-                                <span>Admin Accounts</span>
+                                <span>Akun Admin</span>
                             </NavLink>
 
                             <NavLink to="/users" className={navClass} onClick={handleNavigation}>
                                     <UserCircle size={20} />
-                                    <span>User List</span>
+                                    <span>Daftar Pengguna</span>
                             </NavLink>
                         </>
                     )}

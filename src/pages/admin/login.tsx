@@ -3,6 +3,7 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../store/auth.store";
 import type { LoginRequest } from "../../store/types/userAdmin";
+import Swal from "sweetalert2";
 
 export default function LoginComponent() {
     const navigate = useNavigate();
@@ -26,7 +27,11 @@ export default function LoginComponent() {
             if (status === 401 || status === 403) {
                 alert("Username atau password salah");
             } else {
-                alert("Terjadi kesalahan saat login");
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    text: "Akun Anda tidak terdaftar!!!!",
+                });
             }
         }
     };

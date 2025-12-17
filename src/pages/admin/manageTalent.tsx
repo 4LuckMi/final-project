@@ -31,7 +31,7 @@ export default function ManageTalent() {
     hasPreviousPage: false,
   });
 
-  /* ================= FETCH ================= */
+  // fetching ketika data talent melakukan pagination
   const loadTalents = async () => {
     try {
       const res = await fetchTalent({
@@ -60,7 +60,7 @@ export default function ManageTalent() {
     loadTalents();
   }, [Meta.page, Meta.size]);
 
-  /* ================= FORM ================= */
+  // form untuk menambahkan data talent beserta error messangenya
   const {
     register,
     handleSubmit,
@@ -84,7 +84,7 @@ export default function ManageTalent() {
     }
   };
 
-  /* ================= EDIT ================= */
+  // edit data talent
   const handleEdit = (t: any) => {
     setEditingId(t.id);
     setIsModalOpen(true);
@@ -97,13 +97,13 @@ export default function ManageTalent() {
     });
   };
 
-  /* ================= DELETE ================= */
+  // delete data talent 
   const handleDelete = async (id: number) => {
     if (!window.confirm("Yakin ingin menghapus talent ini?")) return;
     await deleteHandler(id);
   };
 
-  /* ================= FILTER ================= */
+  // filtering data talent
   const keyword = searchTerm.trim().toLowerCase();
   const filteredTalents =
     talents?.filter((t) =>
@@ -220,13 +220,13 @@ export default function ManageTalent() {
                       onClick={() => handleEdit(t)}
                       className="text-blue-600 flex items-center gap-1 hover:underline"
                     >
-                      <Pencil size={16} /> Edit
+                      <Pencil size={16} /> 
                     </button>
                     <button
                       onClick={() => handleDelete(t.id)}
                       className="text-red-600 flex items-center gap-1 hover:underline"
                     >
-                      <Trash2 size={16} /> Hapus
+                      <Trash2 size={16} /> 
                     </button>
                   </td>
                 </tr>
