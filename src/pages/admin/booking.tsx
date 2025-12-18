@@ -7,7 +7,6 @@ export default function Bookings() {
     const { 
         Bookings,
         isLoading,
-        error,
         fetchBooking,
         updateStatusBooking
     } = useBookingStore();

@@ -1,5 +1,5 @@
 import { Users, Ticket, TrendingUp } from "lucide-react";
-import { Activity, useEffect, useMemo } from "react";
+import { Activity, useEffect } from "react";
 import DashboardCard from "../../Component/admin/molecules/CardAdmin";
 import { useTalentStore } from "../../store/talent.store";
 import { useBookingStore } from "../../store/bookingStore";
@@ -32,30 +32,6 @@ export default function Dashboard() {
       hasPreviousPage: false,
     });
   }, []);
-
-  const chartData = useMemo(() => {
-    if (!Bookings) return [];
-    
-    const revenueByDate = Bookings.reduce((acc: any, curr) => {
-      if (curr.status === "REJECTED") return acc;
-      
-      // Ambil tanggal saja (YYYY-MM-DD)
-      const date = new Date(curr.orderDate).toLocaleDateString('id-ID', {
-        day: '2-digit',
-        month: 'short'
-      });
-      
-      acc[date] = (acc[date] || 0) + curr.totalPrice;
-      return acc;
-    }, {});
-
-    // Ubah ke format array Recharts
-    return Object.keys(revenueByDate).map(date => ({
-      name: date,
-      pendapatan: revenueByDate[date]
-    })).slice(-7); // Ambil 7 data terakhir
-  }, [Bookings]);
-
 
     return(
       <div className="space-y-8">

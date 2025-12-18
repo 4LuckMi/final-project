@@ -21,7 +21,7 @@ export default function ManageTalent() {
   // State Modal Schedule
   const [isAddScheduleOpen, setIsAddScheduleOpen] = useState(false);
   const [isScheduleListOpen, setIsScheduleListOpen] = useState(false);
-  const [selectedTalentId, setSelectedTalentId] = useState<number | null>(null);
+  const [, setSelectedTalentId] = useState<number | null>(null);
 
   // Store Hooks
   const {
@@ -52,7 +52,7 @@ export default function ManageTalent() {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { isSubmitting },
   } = useForm<TalentRequest>();
 
   // Form Schedule (Khusus untuk Off/Cuti)
@@ -222,7 +222,7 @@ export default function ManageTalent() {
                     <td className="px-6 py-4 text-center">{(Meta.page - 1) * Meta.size + i + 1}</td>
                     <td className="px-6 py-4 flex items-center gap-3">
                       <img
-                        src={t.imageUrl ?? "https://via.placeholder.com/150"}
+                        src={t.imageUrl ?? "https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"}
                         alt={t.name}
                         className="w-10 h-10 rounded-full object-cover border cursor-pointer"
                         onClick={() => {

@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
-import { ArrowDownLeft, Calendar, Download, Search } from "lucide-react";
+import { ArrowDownLeft, Download } from "lucide-react";
 import { useTransactionStore } from "../../store/transactionStore";
 import { useBookingStore } from "../../store/bookingStore";
-import type { TransactionResponse } from "../../store/types/Transaction";
 import DashboardCard from "../../Component/admin/molecules/CardAdmin";
 import * as XLSX from 'xlsx';
 import { useTalentStore } from "../../store/talent.store";
 import type { Paging } from "../../store/types/api.types";
 export default function Transaction() {
   /* ================= STATE ================= */
-  const [searchTerm, setSearchTerm] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('');
   const [meta, setMeta] = useState<Paging>({
     page: 1,

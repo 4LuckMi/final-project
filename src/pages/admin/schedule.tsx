@@ -1,11 +1,9 @@
-import { CalendarRange, Filter, Plus, Search, Briefcase, Edit3, X, Trash2, Coffee } from "lucide-react";
+import { CalendarRange, Filter, Plus, Search, Briefcase, Edit3, X, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTalentStore } from "../../store/talent.store";
-import { useBookingStore } from "../../store/bookingStore";
 export default function SchedulePage() {
     const [isModealOpen, setIsModalOpen] = useState(false);
     const { talents } = useTalentStore();
-    const { Bookings } = useBookingStore();
     
   return (
     <div className="space-y-6">

@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { askChatbot } from "../services/chatbotService";
 import type { ChatbotResponse } from "./types/chatbot";
 

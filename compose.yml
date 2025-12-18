@@ -18,7 +18,6 @@ services:
       - VITE_BASE_URL=http://api.eventtune.online
     stdin_open: true
     tty: true
-    command: npm start
 volumes:
   eventtune-web-volume:
 

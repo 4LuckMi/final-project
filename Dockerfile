@@ -1,16 +1,16 @@
 # Build Stage
-FROM node:24-alpine AS build
+FROM node:22-alpine AS build
 WORKDIR /app
-COPY package*.json ./
+COPY package.json package-lock.json ./
 RUN npm install
 COPY . .
 RUN npm run build
 
 #RUN STAGE
-FROM node:24-alpine
+FROM node:22-alpine
 WORKDIR /app
+COPY package.json package-lock.json ./
 RUN npm install -g serve
-COPY --from=build /app/build ./build
+COPY . ./
 EXPOSE 3000
-CMD ["serve", "-s", "build", "-l", "3000"]
-
+CMD ["npm", "run", "dev"]
