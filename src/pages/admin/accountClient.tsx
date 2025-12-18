@@ -15,7 +15,7 @@ export default function AccountCLient() {
 
   const [meta, setMeta] = useState<Paging>({
     page: 1,
-    size: 10,
+    size: 5,
     totalItems: 0,
     totalPages: 0,
     hasNextPage: false,
@@ -27,11 +27,7 @@ export default function AccountCLient() {
     const res = await fetchDataUser({
       page: meta.page,
       size: meta.size,
-      totalItems: 0,
-      totalPages: 0,
-      hasNextPage: false,
-      hasPreviousPage: false,
-    });
+    } as any);
     if (res?.paging) setMeta(res.paging);
   };
 
@@ -86,6 +82,7 @@ export default function AccountCLient() {
         <table className="w-full min-w-[700px]">
           <thead className="bg-[#F7FAFC]">
             <tr>
+              <th className="px-6 py-4 text-left">No</th>
               <th className="px-6 py-4 text-left">Nama</th>
               <th className="px-6 py-4 text-left">Email</th>
               <th className="px-6 py-4 text-left">Kontak</th>
@@ -94,8 +91,9 @@ export default function AccountCLient() {
             </tr>
           </thead>
           <tbody className="divide-y">
-            {filteredUsers.map((u) => (
+            {filteredUsers.map((u, index) => (
               <tr key={u.id} className="hover:bg-gray-50">
+                                <td className="px-6 py-4 font-semibold">{(meta.page - 1) * meta.size + index + 1}</td>
                 <td className="px-6 py-4 font-semibold">{u.username}</td>
                 <td className="px-6 py-4">{u.email}</td>
                 <td className="px-6 py-4 text-sm">{u.phoneNumber}</td>

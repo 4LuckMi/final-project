@@ -2,12 +2,13 @@ import type { AccountAdminRequest, AllDataUser } from "../store/types/allUser";
 import type { ApiResponse, Paging } from "../store/types/api.types";
 import api from "./api";
 
-export async function getAllUser(page: Paging): Promise<ApiResponse<AllDataUser[]>> {
+export async function getAllUser(page: Paging ): Promise<ApiResponse<AllDataUser[]>> {
     const response = await api.get("/users", {
         params: {
             page: page.page,
             size: page.size,
-        }});
+        }, 
+    });
 
     console.log("API RAW RESPONSE:", response.data);
     return response.data;

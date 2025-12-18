@@ -7,7 +7,7 @@ type BookingState = {
     Bookings: BookingResponse[] | null;
     isLoading: boolean;
     error: string;
-    fetchBooking: (page: Paging) => Promise<ApiResponse<BookingResponse[]>>;
+    fetchBooking: (page: Paging, status?: string) => Promise<ApiResponse<BookingResponse[]>>;
     updateStatusBooking: (id: number, data: BookingRequest) => Promise<void>;
 }
 
@@ -15,10 +15,10 @@ export const useBookingStore = create<BookingState>((set) => ({
     Bookings: null,
     isLoading: false,
     error: "",
-    fetchBooking: async (page) => {
+    fetchBooking: async (page, status) => {
         set({ isLoading: true, error: "" });
         try {
-            const response = await getBooking(page);
+            const response = await getBooking(page, status);
             set({
                 Bookings: response.data,
                 isLoading: false,

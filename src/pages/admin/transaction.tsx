@@ -1,135 +1,240 @@
-import { useState } from "react";
-import { useApp } from "../../contexts/AppContext";
-import { Download, Search, ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowDownLeft, Calendar, Download, Search } from "lucide-react";
+import { useTransactionStore } from "../../store/transactionStore";
+import { useBookingStore } from "../../store/bookingStore";
+import type { TransactionResponse } from "../../store/types/Transaction";
 import DashboardCard from "../../Component/admin/molecules/CardAdmin";
+import * as XLSX from 'xlsx';
+import { useTalentStore } from "../../store/talent.store";
+import type { Paging } from "../../store/types/api.types";
+export default function Transaction() {
+  /* ================= STATE ================= */
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedStatus, setSelectedStatus] = useState('');
+  const [meta, setMeta] = useState<Paging>({
+    page: 1,
+    size: 5,
+    totalItems: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  });
+  const { transactions, fetchTransaction, isLoading, error } = useTransactionStore();
+  const { Bookings, fetchBooking } = useBookingStore();
+  const { talents, fetchTalent } = useTalentStore();
 
-export default function Transaction(){
-    const { transactions } = useApp();
-    const [searchTerm, setSearchTerm] = useState('');
+  const loadTransactions = async () => {
+    try {
+      const res = await fetchTransaction(
+        {
+          page: meta.page,
+          size: meta.size,
+        } as any,
+        selectedStatus || undefined
+      );
 
-    const filteredTransactions = transactions.filter(t => 
-        t.id.toLowerCase().includes(searchTerm.toLowerCase()) || 
-        t.description.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+      if (res?.paging) {
+        setMeta(res.paging);
+      }
+    } catch (err) {
+      console.error("Gagal load transaksi:", err);
+    }
+  };
 
-    const handleExport = () => {
+  useEffect(() => {
+    fetchBooking({ page: 1, size: 1000 } as any);
+    fetchTalent({ page: 1, size: 1000 } as any);
+  }, []);
+
+  useEffect(() => {
+    loadTransactions();
+  }, [meta.page, meta.size, selectedStatus]);
+
+  const getStatusColor = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'PENDING':
+        return 'bg-yellow-100 text-yellow-700 border-yellow-200';
+      case 'SETTLEMENT':
+        return 'bg-green-100 text-green-700 border-green-200';
+      case 'EXPIRE':
+        return 'bg-red-100 text-red-700 border-red-200';
+    }
+  };
+
+  const totalMasuk = transactions?.reduce((sum, t) => sum + t.grossAmount, 0) ?? 0;
+
+  const handleExportExcel = () => {
+    if (!transactions || transactions.length === 0) {
+      alert("Tidak ada data untuk diexport");
+      return;
     }
 
-    return(
-         <div className="space-y-6 mx-10">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    const excelData = transactions.map((tx, index) => {
+      const booking = Bookings?.find(b => b.id === tx.bookingId);
+      const talent = talents?.find(t => t.id === booking?.talentId);
+
+      return {
+        No: (meta.page - 1) * meta.size + index + 1,
+        "ID Transaksi": tx.id,
+        "Tujuan Booking": booking?.purpose ?? "-",
+        "Nama Talent": talent?.name ?? "-",
+        Tanggal: tx.createdAt,
+        Bank: tx.bank ?? "-",
+        "Metode Pembayaran": tx.paymentType,
+        "Jumlah (Rp)": tx.grossAmount,
+        Status: tx.transactionStatus,
+      };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(excelData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Transaksi");
+    XLSX.writeFile(workbook, `Transaksi_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  };
+
+  if (error) return <div className="p-10 text-red-500 font-semibold">{error}</div>;
+
+  return (
+    <div className="space-y-6 px-4 sm:px-6 lg:px-10 py-6">
+      <div className="flex flex-col sm:flex-row justify-between gap-4">
         <div>
-          <h2 className="font-bold text-[#2D3748] text-4xl">Transaksi Keuangan</h2>
-          <p className="text-[#718096] text-sm">Riwayat pembayaran masuk dan keluar.</p>
+          <h2 className="font-bold text-[#2D3748] text-2xl sm:text-3xl">Transaksi Keuangan</h2>
+          <p className="text-[#718096] text-sm">Kelola dan pantau seluruh arus kas pembayaran.</p>
         </div>
       </div>
 
-      <div className="flex gap-4 mb-4 items-center justify-between">
-        <div className="relative flex-1 max-w-md ">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A0AEC0]" size={20} />
-          <input
-            type="text"
-            placeholder="Cari ID Transaksi atau Keterangan..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white border border-[#CBD5E0] rounded-lg focus:ring-2 focus:ring-[#3182CE] focus:border-[#3182CE] outline-none text-[#2D3748]"
-          />
-          
+      <div className="flex flex-col lg:flex-row gap-4 lg:items-center justify-between bg-white p-4 rounded-xl border border-[#CBD5E0]">
+        <div className="flex flex-col md:flex-row flex-1 gap-3">
+
+          <select
+            value={selectedStatus}
+            onChange={(e) => {
+              setSelectedStatus(e.target.value);
+              setMeta(prev => ({ ...prev, page: 1 }));
+            }}
+            className="px-4 py-2 bg-white border border-[#CBD5E0] rounded-lg outline-none text-sm min-w-[180px]"
+          >
+            <option value="">Semua Status</option>
+            <option value="PENDING">Pending</option>
+            <option value="PAID">Settlement / Success</option>
+            <option value="FAILED">Failed</option>
+          </select>
         </div>
-        <button 
-          onClick={handleExport}
-          className="bg-white text-[#2D3748] px-4 py-2 rounded-lg border border-[#CBD5E0] hover:bg-gray-50 transition-all flex items-center gap-2 shadow-sm active:scale-95"
+
+        <button
+          onClick={handleExportExcel}
+          className="bg-[#2D3748] text-white px-4 py-2 rounded-lg hover:bg-black flex items-center justify-center gap-2 active:scale-95 transition text-sm"
         >
-          <Download size={18} />
-          Export PDF
+          <Download size={16} /> Export ke Excel
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <DashboardCard
-                title="Total Masuk"
-                value={`Rp ${transactions.filter(t => t.type === 'Payment' && t.status === 'Success').reduce((sum, t) => sum + t.amount, 0).toLocaleString('id-ID')}`}
-                icon={ArrowDownLeft}
-                bgClass="bg-white p-6 rounded-xl border border-[#CBD5E0]"
-                textClass="text-green-600 rounded-lg"
-                />
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-[#CBD5E0] flex items-center justify-between">
-           <div>
-              <p className="text-sm text-[#718096]">Total Keluar / Refund</p>
-              <h3 className="text-xl font-bold text-red-600">
-                Rp {transactions.filter(t => t.type === 'Refund' && t.status === 'Success').reduce((sum, t) => sum + t.amount, 0).toLocaleString('id-ID')}
-              </h3>
-           </div>
-           <div className="p-3 bg-red-100 text-red-600 rounded-lg">
-             <ArrowUpRight size={24} />
-           </div>
-        </div>
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-[#CBD5E0] flex items-center justify-between">
-           <div>
-              <p className="text-sm text-[#718096]">Pending</p>
-              <h3 className="text-xl font-bold text-yellow-600">
-                Rp {transactions.filter(t => t.status === 'Pending').reduce((sum, t) => sum + t.amount, 0).toLocaleString('id-ID')}
-              </h3>
-           </div>
-           <div className="p-3 bg-yellow-100 text-yellow-600 rounded-lg">
-             <Wallet size={24} />
-           </div>
-        </div>
+          title="Total Nominal (Halaman Ini)"
+          value={`Rp ${totalMasuk.toLocaleString('id-ID')}`}
+          icon={ArrowDownLeft}
+          bgClass="bg-white"
+          textClass="text-blue-600"
+        />
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-[#CBD5E0] overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-[#F7FAFC] border-b border-[#E2E8F0]">
+          <table className="min-w-full text-sm text-left">
+            <thead className="bg-[#F7FAFC] border-b text-[#718096]">
               <tr>
-                <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">No</th>
-                <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">ID Transaksi</th>
-                <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Keterangan</th>
-                <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Tanggal</th>
-                <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Tipe</th>
-                <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Jumlah</th>
-                <th className="px-6 py-4 text-xs font-semibold text-[#4A5568] uppercase">Status</th>
+                <th className="px-6 py-4 font-semibold uppercase tracking-wider text-center">No</th>
+                <th className="px-6 py-4 font-semibold uppercase tracking-wider">Keterangan / Tujuan</th>
+                <th className="px-6 py-4 font-semibold uppercase tracking-wider text-center">Tanggal</th>
+                <th className="px-6 py-4 font-semibold uppercase tracking-wider text-center">Metode</th>
+                <th className="px-6 py-4 font-semibold uppercase tracking-wider text-right">Jumlah</th>
+                <th className="px-6 py-4 font-semibold uppercase tracking-wider text-center">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
-              {filteredTransactions.map((tx, index) => (
-                <tr key={tx.id} className="hover:bg-[#F7FAFC] transition-colors">
-                  <td className="px-6 py-4 font-mono text-sm text-[#2D3748]">{index + 1}</td>
-                  <td className="px-6 py-4 font-mono text-sm text-[#2D3748]">{tx.id}</td>
-                  <td className="px-6 py-4">
-                    <p className="font-medium text-[#2D3748]">{tx.description}</p>
-                    <p className="text-xs text-[#718096]">Ref Booking: {tx.bookingId}</p>
-                  </td>
-                  <td className="px-6 py-4 text-sm text-[#718096]">{tx.date}</td>
-                  <td className="px-6 py-4">
-                     <span className={`flex items-center gap-1 text-sm font-medium ${tx.type === 'Payment' ? 'text-green-600' : 'text-red-600'}`}>
-                        {tx.type === 'Payment' ? <ArrowDownLeft size={14}/> : <ArrowUpRight size={14}/>}
-                        {tx.type}
-                     </span>
-                  </td>
-                  <td className={`px-6 py-4 font-bold ${tx.type === 'Payment' ? 'text-[#2D3748]' : 'text-red-600'}`}>
-                    Rp {tx.amount.toLocaleString('id-ID')}
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                        tx.status === 'Success' ? 'bg-green-100 text-green-700 border-green-200' :
-                        tx.status === 'Pending' ? 'bg-yellow-100 text-yellow-700 border-yellow-200' :
-                        'bg-red-100 text-red-700 border-red-200'
-                    }`}>
-                      {tx.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-              {filteredTransactions.length === 0 && (
-                <tr>
-                   <td colSpan={6} className="px-6 py-8 text-center text-[#A0AEC0]">Data tidak ditemukan.</td>
-                </tr>
+            <tbody className="divide-y divide-gray-100">
+              {isLoading ? (
+                <tr><td colSpan={6} className="py-20 text-center text-gray-400">Memuat data transaksi...</td></tr>
+              ) : transactions?.length === 0 ? (
+                <tr><td colSpan={6} className="py-20 text-center text-gray-400">Tidak ada transaksi ditemukan</td></tr>
+              ) : (
+                transactions?.map((tx, index) => {
+                  const booking = Bookings?.find(b => b.id === tx.bookingId);
+                  const talent = talents?.find(t => t.id === booking?.talentId);
+                  return (
+                    <tr key={tx.id} className="hover:bg-[#F7FAFC] transition-colors">
+                      <td className="px-6 py-4 text-center text-gray-500">
+                        {(meta.page - 1) * meta.size + index + 1}
+                      </td>
+                      <td className="px-6 py-4">
+                        <p className="font-bold text-[#2D3748]">{booking?.purpose ?? 'Tanpa Keterangan'}</p>
+                        <p className="text-xs text-[#718096]">Talent: {talent?.name ?? '-'}</p>
+                        <p className="text-[10px] text-blue-500 font-mono mt-1">{tx.id}</p>
+                      </td>
+                      <td className="px-6 py-4 text-center text-gray-600">
+                        {tx.createdAt.split(' ')[0]}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <div className="flex flex-col items-center">
+                          <span className="text-xs font-bold text-gray-700">{tx.paymentType?.replace('_', ' ')}</span>
+                          <span className="text-[10px] text-gray-400">{tx.bank?.toUpperCase() ?? '-'}</span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-right font-bold text-[#2D3748]">
+                        Rp {tx.grossAmount.toLocaleString('id-ID')}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <span className={`px-3 py-1 rounded-full text-[10px] font-bold border ${getStatusColor(tx.transactionStatus)}`}>
+                          {tx.transactionStatus}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
         </div>
+
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 p-6 border-t bg-[#F7FAFC]">
+          <span className="text-xs text-[#718096]">
+            Total {meta.totalItems} data ditemukan
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              disabled={!meta.hasPreviousPage || isLoading}
+              onClick={() => setMeta(prev => ({ ...prev, page: prev.page - 1 }))}
+              className="px-4 py-2 text-sm border rounded-lg bg-white hover:bg-gray-50 disabled:opacity-50 transition shadow-sm"
+            >
+              Previous
+            </button>
+            
+            <div className="flex gap-1">
+              {Array.from({ length: meta.totalPages }).map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setMeta(prev => ({ ...prev, page: i + 1 }))}
+                  className={`w-9 h-9 text-sm rounded-lg border transition shadow-sm ${
+                    meta.page === i + 1 
+                      ? "bg-[#3182CE] text-white border-[#3182CE]" 
+                      : "bg-white text-gray-600 border-[#CBD5E0] hover:bg-gray-50"
+                  }`}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+
+            <button
+              disabled={!meta.hasNextPage || isLoading}
+              onClick={() => setMeta(prev => ({ ...prev, page: prev.page + 1 }))}
+              className="px-4 py-2 text-sm border rounded-lg bg-white hover:bg-gray-50 disabled:opacity-50 transition shadow-sm"
+            >
+              Next
+            </button>
+          </div>
+        </div>
       </div>
     </div>
-    )
+  );
 }

@@ -1,9 +1,15 @@
-import type { ApiResponse, Paging } from "../store/types/api.types";
+import type { ApiResponse } from "../store/types/api.types";
 import type { BookingRequest, BookingResponse } from "../store/types/booking";
 import api from "./api";
 
-export async function getBooking(page: Paging): Promise<ApiResponse<BookingResponse[]>> {
-    const res = await api.get("/bookings");
+export async function getBooking(page: any, status?: string): Promise<ApiResponse<BookingResponse[]>> {
+    const res = await api.get("/bookings", {
+        params: {
+            page: page.page,
+            size: page.size,
+            status: status,
+        }
+    })
     return res.data;
 }
 

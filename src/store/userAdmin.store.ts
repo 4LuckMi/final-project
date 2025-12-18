@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { createAccountAdmin, deleteAccount, getAllUser, updateAccount } from "../services/accountUserService";
 import type { ApiResponse, Paging } from "./types/api.types";
 import type { AccountAdminRequest, AllDataUser } from "./types/allUser";
+import type { role_admin } from "./types/userAdmin";
 
 type DataUserState= {
     dataUsers: AllDataUser[] | null;

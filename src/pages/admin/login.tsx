@@ -30,7 +30,7 @@ export default function LoginComponent() {
                 Swal.fire({
                     icon: "error",
                     title: "Oops...",
-                    text: "Akun Anda tidak terdaftar!!!!",
+                    text: "Akun Anda tidak terdaftar",
                 });
             }
         }

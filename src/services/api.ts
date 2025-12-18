@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useAuthStore } from "../store/auth.store";
+import Swal from "sweetalert2";
 
 const api = axios.create({
     baseURL: `/api/v1`,
@@ -30,6 +31,14 @@ api.interceptors.response.use((response) => {
     return response;
 }, (error) => {
     console.log("API ERROR: ", error.response?.data || error.message);
+    if(error.response?.status === 401) {
+        useAuthStore.getState().logout();
+        Swal.fire({
+            icon: "error",
+            title: "Oops...",
+            text: "Silahkan Kembali ke Login",
+        })
+    }
     return Promise.reject(error);
 })
 

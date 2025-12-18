@@ -4,6 +4,7 @@ import { useDataUserStore } from "../../store/userAdmin.store";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import type { AccountAdminRequest } from "../../store/types/allUser";
 import { useAuthStore } from "../../store/auth.store";
+import type { Paging } from "../../store/types/api.types";
 
 export default function AdminAccountPage() {
   const {
@@ -21,27 +22,36 @@ export default function AdminAccountPage() {
     (u) => u.role === "ROLE_SUPERADMIN"
   );
 
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [meta, setMeta] = useState<Paging>({
+      page: 1,
+      size: 5,
+      totalItems: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPreviousPage: false,
+    });
 
   const { register, handleSubmit, reset , formState: { errors }} =
     useForm<AccountAdminRequest>();
 
+    const loadUsers = async () => {
+    const res = await fetchDataUser({
+      page: meta.page,
+      size: meta.size,
+    } as any
+  );
+    if (res?.paging) setMeta(res.paging);
+  };
+
   /* ================= FETCH DATA ================= */
   useEffect(() => {
-    if (!dataUsers) {
-      fetchDataUser({
-        page: 1,
-        size: 15,
-        totalItems: 0,
-        totalPages: 0,
-        hasNextPage: false,
-        hasPreviousPage: false,
-      });
-    }
-  }, [dataUsers, fetchDataUser]);
+    loadUsers();
+  }, [meta.page, meta.size]);
 
   /* ================= CREATE / UPDATE ================= */
   const onSubmit: SubmitHandler<AccountAdminRequest> = async (
@@ -222,6 +232,46 @@ export default function AdminAccountPage() {
               )}
             </tbody>
           </table>
+          {/* PAGINATION */}
+        {meta.totalPages >= 1 && (
+          <div className="flex flex-wrap justify-center md:justify-end gap-2 p-4">
+            <button
+              disabled={!meta.hasPreviousPage}
+              onClick={() =>
+                setMeta((prev) => ({ ...prev, page: prev.page - 1 }))
+              }
+              className="px-3 py-1 border rounded disabled:opacity-50"
+            >
+              Prev
+            </button>
+
+            {Array.from({ length: meta.totalPages }).map((_, i) => (
+              <button
+                key={i}
+                onClick={() =>
+                  setMeta((prev) => ({ ...prev, page: i + 1 }))
+                }
+                className={`px-3 py-1 rounded ${
+                  meta.page === i + 1
+                    ? "bg-blue-600 text-white"
+                    : "border"
+                }`}
+              >
+                {i + 1}
+              </button>
+            ))}
+
+            <button
+              disabled={!meta.hasNextPage}
+              onClick={() =>
+                setMeta((prev) => ({ ...prev, page: prev.page + 1 }))
+              }
+              className="px-3 py-1 border rounded disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+        )}
         </div>
       </div>
 

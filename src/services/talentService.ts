@@ -1,12 +1,20 @@
-import type { ApiResponse, Paging } from "../store/types/api.types";
+import type { ApiResponse } from "../store/types/api.types";
 import type { TalentRequest, TalentResponse } from "../store/types/talent";
 import api from "./api";
 
-export async function getTalents(page: Paging): Promise<ApiResponse<TalentResponse[]>> {
+export async function getTalents(
+  page: any,
+  genre?: string,
+  category?: string,
+  name?: string
+): Promise<ApiResponse<TalentResponse[]>> {
   const response = await api.get("/talents", {
     params: {
       page: page.page,
       size: page.size,
+      genre: genre,
+      category: category,
+      name: name,
     },
   });
 

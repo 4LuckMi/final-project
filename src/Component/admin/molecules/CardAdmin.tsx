@@ -1,6 +1,6 @@
 type CardProps = {
     title: string;
-    value: string | number;
+    value: number | string;
     icon: any;
     bgClass: string;
     textClass?: string;

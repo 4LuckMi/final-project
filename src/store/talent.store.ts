@@ -8,7 +8,7 @@ type TalentState = {
     talentReq: TalentRequest | null;
     isLoading: boolean;
     error: string;
-    fetchTalent: (page: Paging) => Promise<ApiResponse<TalentResponse[]>>;
+    fetchTalent: (page: Paging, genre?: string, category?: string, name?: string) => Promise<ApiResponse<TalentResponse[]>>;
     createHandler: (talent: TalentRequest) => Promise<void>;
     updateHandler: (id: number, talent: TalentRequest) => Promise<void>;
     deleteHandler: (id: number) => Promise<void>;
@@ -22,11 +22,11 @@ export const useTalentStore = create<TalentState>((set) => ({
     isLoading: false,
     error: "",
     
-    fetchTalent: async (page) => {
+    fetchTalent: async (page, genre, category, name) => {
       set({ isLoading: true, error: "" });
 
       try {
-        const response = await getTalents(page);
+        const response = await getTalents(page, genre, category, name);
 
         set({
           talents: response.data,
@@ -34,7 +34,7 @@ export const useTalentStore = create<TalentState>((set) => ({
           error: "",
         });
 
-        return response; // 🔥 WAJIB
+        return response;
       } catch (error: any) {
         console.error("❌ Gagal Fetch Talent:", error);
 
