@@ -7,7 +7,6 @@ export default function Chatbot() {
   const [input, setInput] = useState("");
   const messageEndRef = useRef<HTMLDivElement>(null);
 
-  // Ambil state dan action dari Zustand
   const { messages, isLoading, sendMessage, clearChat } = useChatbotStore();
 
   const scrollToBottom = () => {
@@ -23,7 +22,7 @@ export default function Chatbot() {
     
     const currentInput = input;
     setInput(""); 
-    await sendMessage(currentInput); // Memanggil action di Zustand
+    await sendMessage(currentInput);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {

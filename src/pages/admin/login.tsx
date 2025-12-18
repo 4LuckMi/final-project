@@ -26,6 +26,7 @@ export default function LoginComponent() {
 
             if (status === 401 || status === 403) {
                 alert("Username atau password salah");
+                return;
             } else {
                 Swal.fire({
                     icon: "error",

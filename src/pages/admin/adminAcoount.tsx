@@ -7,14 +7,20 @@ import { useAuthStore } from "../../store/auth.store";
 import type { Paging } from "../../store/types/api.types";
 
 export default function AdminAccountPage() {
+
   const {
     dataUsers,
     fetchDataUser,
     createHandler,
     updateHandler,
     deleteHandler,
+    error,
     isLoading,
   } = useDataUserStore();
+
+  if(error === 'Unauthorized'){
+    
+  }
 
   const {user} = useAuthStore();
 

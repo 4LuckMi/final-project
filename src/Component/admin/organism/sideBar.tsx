@@ -80,11 +80,6 @@ export default function SideBar() {
                         Menu Utama
                     </div>
 
-                    <NavLink to="/schedule" className={navClass} onClick={handleNavigation}>
-                        <Users size={20} />
-                        <span>Agenda Talent</span>
-                    </NavLink>
-
                     <NavLink to="/talents" className={navClass} onClick={handleNavigation}>
                         <Users size={20} />
                         <span>Talent Manajemen</span>
