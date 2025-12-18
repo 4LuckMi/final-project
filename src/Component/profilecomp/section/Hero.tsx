@@ -34,11 +34,11 @@ export default function Hero() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <button className="group flex items-center justify-center gap-2 bg-strong-blue text-white px-8 py-4 rounded-sm font-semibold hover:bg-blue-600 transition-all duration-300 shadow-lg shadow-blue-900/30">
-                Download App
+                Unduh Aplikasi
                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
               </button>
               <button className="px-8 py-4 rounded-sm font-semibold text-soft-slate border border-gray-600 hover:border-metallic-gold hover:text-metallic-gold transition-all duration-300">
-                Hubungu Kami
+                Hubungi Kami
               </button>
             </div>
           </motion.div>

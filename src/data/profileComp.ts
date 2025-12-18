@@ -3,7 +3,7 @@ import type { Benefit, CarouselItem, NavItem, TeamMember } from "../store/types/
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Beranda', href: '#hero' },
-  { label: 'Galery', href: '#carousels' },
+  { label: 'Galeri', href: '#carousels' },
   { label: 'Layanan', href: '#benefits' },
   { label: 'Anggota Tim', href: '#team' },
 ];
@@ -44,8 +44,8 @@ export const BENEFITS: Benefit[] = [
   },
   {
     id: 3,
-    title: 'Band & Orkestra',
-    description: 'Pilihan format musik fleksibel, mulai dari akustik duo hingga full chamber orchestra.',
+    title: 'Band & Solo',
+    description: 'Pilihan format musik fleksibel, mulai dari grup band hingga solo.',
     icon: Users
   },
   {
@@ -74,7 +74,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     name: 'Joshua Orberlin',
     role: 'Mobile Developer',
     image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=400&auto=format&fit=crop',
-    bio: 'Komposer lulusan Berklee dengan pengalaman 20 tahun mengaransemen konser besar.'
+    bio: 'Seorang Mobile developer.'
   },
   {
     id: 2,

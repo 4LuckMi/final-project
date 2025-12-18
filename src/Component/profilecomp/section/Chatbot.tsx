@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X, MessageCircle, Sparkles, Loader2, Send, Trash2 } from "lucide-react";
+import { X, MessageCircle, Sparkles, Loader2, Send, Trash2, RefreshCwIcon } from "lucide-react";
 import { useChatbotStore } from "../../../store/chatbot.store";
 export default function Chatbot() {
   const [open, setOpen] = useState(false);
@@ -67,7 +67,7 @@ export default function Chatbot() {
                 </div>
               </div>
               <button onClick={clearChat} title="Bersihkan Chat" className="p-2 hover:bg-white/10 rounded-lg transition-colors">
-                <Trash2 size={16} />
+                <RefreshCwIcon size={16} />
               </button>
             </div>
 

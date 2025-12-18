@@ -1,0 +1,12 @@
+services:
+  frontend:
+    build: .
+    container_name: fe_eventtune
+    ports:
+      - "3000:80"
+
+volumes:
+  eventtune-web-volume:
+
+networks:
+  eventtune-web-network:

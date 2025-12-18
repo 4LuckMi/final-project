@@ -13,7 +13,6 @@ export default function Bookings() {
     
     const { talents, fetchTalent } = useTalentStore();
 
-    // 1. Tambahkan state untuk filter status
     const [selectedStatus, setSelectedStatus] = useState<string>("");
 
     const [meta, setMeta] = useState<Paging>({
@@ -27,7 +26,6 @@ export default function Bookings() {
 
     const loadBooking = async () => {
         try {
-            // 2. Kirim selectedStatus sebagai argumen kedua sesuai definisi Zustand
             const res = await fetchBooking({
                 page: meta.page,
                 size: meta.size,
@@ -47,12 +45,10 @@ export default function Bookings() {
         }
     };
 
-    // Load talent sekali saja saat mount
     useEffect(() => {
         fetchTalent({ page: 1, size: 100 } as any);
     }, []);
 
-    // 3. Trigger loadBooking ketika page, size, atau FILTER berubah
     useEffect(() => {
         loadBooking();
     }, [meta.page, meta.size, selectedStatus]);
@@ -143,7 +139,7 @@ export default function Bookings() {
                                         <td className="px-6 py-4">
                                             {talent ? (
                                                 <div className="flex items-center gap-2">
-                                                    <img src={talent.imageUrl ?? "https://via.placeholder.com/150"} className="w-6 h-6 rounded-full object-cover" alt="" />
+                                                    <img src={talent.imageUrl ?? "https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"} className="w-6 h-6 rounded-full object-cover" alt="" />
                                                     <span className="text-sm text-[#2D3748]">{talent.name}</span>
                                                 </div>
                                             ) : <span className="text-red-400 text-sm italic">Talent Tidak Ditemukan</span>}
