@@ -29,6 +29,13 @@ export default function LoginComponent() {
 
             if (status === 401 || status === 403) {
                 Swal.fire({
+			icon: "error",
+			title: "Oops..",
+			text: "Akun Anda tidak terdaftar",
+		})
+                return;
+            } else {
+                Swal.fire({
                     icon: "error",
                     title: "Oops...",
                     text: "Akun Anda tidak terdaftar",

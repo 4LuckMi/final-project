@@ -1,3 +1,9 @@
+FROM node:20-alpine AS development
+
+WORKDIR /app
+
+COPY package*.json ./
+
 FROM node:20-alpine AS build
 WORKDIR /app
 
@@ -10,6 +16,20 @@ ENV PORT=3000
 
 RUN npm run build
 
+# Production stage
+FROM nginx:alpine
+WORKDIR /usr/share/nginx/html
+
+# Remove default nginx static files
+RUN rm -rf ./*
+
+# Copy built application from builder stage
+COPY --from=development /app/dist .
+
+EXPOSE 80
+
+# Start nginx
+CMD ["nginx", "-g", "daemon off;"]
 FROM nginx:alpine
 WORKDIR /usr/share/nginx/html
 RUN rm -rf ./*
