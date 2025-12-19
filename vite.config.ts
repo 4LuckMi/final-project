@@ -7,10 +7,10 @@ export default defineConfig({
   server: {
     proxy: {
       '/api/v1': {
-        target: 'http://api.eventtune.online',
+        target: 'https://api.eventtune.online',
         changeOrigin: true,
         secure: false,
       }
     }
-  }
+  },
 })

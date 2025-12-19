@@ -6,24 +6,21 @@ import type { TalentRequest } from "../../store/types/talent";
 import type { Paging } from "../../store/types/api.types";
 import { useScheduleStore } from "../../store/scheduleStore";
 import type { ScheduleRequest } from "../../store/types/scheduleType";
+import Swal from "sweetalert2";
 
 
 export default function ManageTalent() {
-  // State Filter & Search
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
 
-  // State Modal Talent
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
 
-  // State Modal Schedule
   const [isAddScheduleOpen, setIsAddScheduleOpen] = useState(false);
   const [isScheduleListOpen, setIsScheduleListOpen] = useState(false);
   const [, setSelectedTalentId] = useState<number | null>(null);
 
-  // Store Hooks
   const {
     talents,
     isLoading,
@@ -37,7 +34,6 @@ export default function ManageTalent() {
 
   const { schedules, loading: scheduleLoading, fetchSchedules, addSchedule } = useScheduleStore();
 
-  // Pagination State
   const [Meta, setMeta] = useState<Paging>({
     page: 1,
     size: 5,
@@ -47,15 +43,13 @@ export default function ManageTalent() {
     hasPreviousPage: false,
   });
 
-  // Form Talent
   const {
     register,
     handleSubmit,
     reset,
-    formState: { isSubmitting },
+    formState: { errors ,isSubmitting },
   } = useForm<TalentRequest>();
 
-  // Form Schedule (Khusus untuk Off/Cuti)
   const scheduleForm = useForm<ScheduleRequest>({
     defaultValues: {
       status: "OFF",
@@ -85,7 +79,6 @@ export default function ManageTalent() {
     loadTalents();
   }, [Meta.page, Meta.size, selectedGenre, selectedCategory, searchTerm]);
 
-  // Handler Talent
   const onSubmitTalent: SubmitHandler<TalentRequest> = async (data) => {
     try {
       if (editingId !== null) {
@@ -97,8 +90,14 @@ export default function ManageTalent() {
       setEditingId(null);
       setIsModalOpen(false);
       loadTalents();
-    } catch {
-      alert("Terjadi kesalahan saat menyimpan talent");
+    } catch (error: any) {
+      if (error.response && error.response.status === 400) {
+        Swal.fire({
+          icon: "error",
+          title: "Oops...",
+          text: error.message,
+        });
+      }
     }
   };
 
@@ -120,15 +119,22 @@ export default function ManageTalent() {
     loadTalents();
   };
 
-  // Handler Schedule
   const onSubmitSchedule: SubmitHandler<ScheduleRequest> = async (data) => {
     try {
       await addSchedule({ ...data, talentId: Number(data.talentId), status: data.status || "OFF" });
-      alert("Jadwal Off/Cuti berhasil ditambahkan!");
+      Swal.fire({
+        icon: "success",
+        title: "Berhasil",
+        text: "Jadwal berhasil disimpan",
+      });
       setIsAddScheduleOpen(false);
       scheduleForm.reset();
     } catch (err: any) {
-      alert(err.message || "Gagal menyimpan jadwal");
+      Swal.fire({
+        icon: "error",
+        title: "Oops...",
+        text: err.message,
+      });
     }
   };
 
@@ -222,7 +228,7 @@ export default function ManageTalent() {
                     <td className="px-6 py-4 text-center">{(Meta.page - 1) * Meta.size + i + 1}</td>
                     <td className="px-6 py-4 flex items-center gap-3">
                       <img
-                        src={t.imageUrl ?? "https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"}
+                        src={t.imageUrl ?? "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6"}
                         alt={t.name}
                         className="w-10 h-10 rounded-full object-cover border cursor-pointer"
                         onClick={() => {
@@ -273,28 +279,137 @@ export default function ManageTalent() {
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl w-full max-w-2xl shadow-2xl">
-            <div className="p-6 border-b flex justify-between">
-              <h3 className="text-xl font-bold">{editingId !== null ? "Edit Talent" : "Tambah Talent"}</h3>
-              <button onClick={() => setIsModalOpen(false)}><X /></button>
+            
+            <div className="p-6 border-b flex justify-between items-center">
+              <h3 className="text-xl font-bold">
+                {editingId !== null ? "Edit Talent" : "Tambah Talent"}
+              </h3>
+              <button onClick={() => setIsModalOpen(false)}>
+                <X />
+              </button>
             </div>
-            <form onSubmit={handleSubmit(onSubmitTalent)} className="p-6 space-y-4">
-              <input {...register("name", { required: true })} placeholder="Nama Talent" className="w-full border p-2 rounded outline-none focus:ring-2 focus:ring-blue-500" />
-              <div className="grid grid-cols-2 gap-4">
-                <select {...register("genre", { required: true })} className="w-full border p-2 rounded">
-                  <option value="">-- Pilih Genre --</option>
-                  <option value="POP">Pop</option><option value="ROCK">Rock</option><option value="JAZZ">Jazz</option>
-                  <option value="ELECTRONIC">Electronic</option><option value="OTHERS">Others</option>
-                </select>
-                <select {...register("category", { required: true })} className="w-full border p-2 rounded">
-                  <option value="">-- Pilih Kategori --</option>
-                  <option value="GROUP">Group</option><option value="SOLO">Solo</option>
-                </select>
+
+            <form
+              onSubmit={handleSubmit(onSubmitTalent)}
+              className="p-6 space-y-4"
+            >
+              <div>
+                <label>Nama Talent</label>
+                <input
+                  {...register("name", { required: "Nama harus diisi" })}
+                  placeholder="Nama Talent"
+                  className={`w-full border p-2 rounded outline-none focus:ring-2 focus:ring-blue-500 ${
+                    errors.name ? "border-red-500" : ""
+                  }`}
+                />
+                {errors.name && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.name.message}
+                  </p>
+                )}
               </div>
-              <input type="number" {...register("hourlyRate", { required: true })} placeholder="Tarif per Jam" className="w-full border p-2 rounded" />
-              <textarea {...register("description")} rows={4} placeholder="Deskripsi" className="w-full border p-2 rounded" />
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label>Genre</label>
+                  <select
+                    {...register("genre", { required: "Harus pilih genre" })}
+                    className={`w-full border p-2 rounded ${
+                      errors.genre ? "border-red-500" : ""
+                    }`}
+                  >
+                    <option value="">-- Pilih Genre --</option>
+                    <option value="POP">Pop</option>
+                    <option value="ROCK">Rock</option>
+                    <option value="JAZZ">Jazz</option>
+                    <option value="ELECTRONIC">Electronic</option>
+                    <option value="OTHERS">Others</option>
+                  </select>
+                  {errors.genre && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors.genre.message}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label>Kategori</label>
+                  <select
+                    {...register("category", { required: "Harus pilih kategori" })}
+                    className={`w-full border p-2 rounded ${
+                      errors.category ? "border-red-500" : ""
+                    }`}
+                  >
+                    <option value="">-- Pilih Kategori --</option>
+                    <option value="GROUP">Group</option>
+                    <option value="SOLO">Solo</option>
+                  </select>
+                  {errors.category && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors.category.message}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label>Tarif per Jam</label>
+                <input
+                  type="number"
+                  {...register("hourlyRate", {
+                    required: "Harus isi tarif per jam",
+                    min: { value: 1, message: "Tarif harus lebih dari 0" },
+                  })}
+                  placeholder="Tarif per Jam"
+                  className={`w-full border p-2 rounded ${
+                    errors.hourlyRate ? "border-red-500" : ""
+                  }`}
+                />
+                {errors.hourlyRate && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.hourlyRate.message}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label>Deskripsi</label>
+                <textarea
+                  {...register("description", {
+                    required: "Harus isi deskripsi",
+                    minLength: {
+                      value: 10,
+                      message: "Deskripsi minimal 10 karakter",
+                    },
+                  })}
+                  rows={4}
+                  placeholder="Deskripsi"
+                  className={`w-full border p-2 rounded ${
+                    errors.description ? "border-red-500" : ""
+                  }`}
+                />
+                {errors.description && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.description.message}
+                  </p>
+                )}
+              </div>
+
               <div className="flex justify-end gap-3 pt-4">
-                <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 border rounded">Batal</button>
-                <button type="submit" disabled={isSubmitting} className="px-6 py-2 bg-blue-600 text-white rounded font-bold">Simpan</button>
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-4 py-2 border rounded"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-6 py-2 bg-blue-600 text-white rounded font-bold disabled:opacity-50"
+                >
+                  Simpan
+                </button>
               </div>
             </form>
           </div>
@@ -319,10 +434,7 @@ export default function ManageTalent() {
                 <input type="time" {...scheduleForm.register("startTime")} className="flex-1 border p-2 rounded" />
                 <input type="time" {...scheduleForm.register("endTime")} className="flex-1 border p-2 rounded" />
               </div>
-              <select {...scheduleForm.register("status")} className="w-full border p-2 rounded bg-gray-50">
-                <option value="OFF">OFF / CUTI</option>
-                <option value="AVAILABLE">AVAILABLE</option>
-              </select>
+              <input type="hidden" {...scheduleForm.register("status")} value="OFF" />
               <div className="flex gap-2 pt-2">
                 <button type="button" onClick={() => setIsAddScheduleOpen(false)} className="flex-1 py-2 border rounded">Batal</button>
                 <button disabled={scheduleLoading} className="flex-1 bg-black text-white py-2 rounded font-bold disabled:opacity-50">

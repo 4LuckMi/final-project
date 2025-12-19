@@ -6,6 +6,7 @@ import DashboardCard from "../../Component/admin/molecules/CardAdmin";
 import * as XLSX from 'xlsx';
 import { useTalentStore } from "../../store/talent.store";
 import type { Paging } from "../../store/types/api.types";
+import Swal from "sweetalert2";
 export default function Transaction() {
   /* ================= STATE ================= */
   const [selectedStatus, setSelectedStatus] = useState('');
@@ -17,7 +18,7 @@ export default function Transaction() {
     hasNextPage: false,
     hasPreviousPage: false,
   });
-  const { transactions, fetchTransaction, isLoading, error } = useTransactionStore();
+  const { transactions, fetchTransaction, isLoading, error, fetchTransactionAll } = useTransactionStore();
   const { Bookings, fetchBooking } = useBookingStore();
   const { talents, fetchTalent } = useTalentStore();
 
@@ -49,30 +50,51 @@ export default function Transaction() {
   }, [meta.page, meta.size, selectedStatus]);
 
   const getStatusColor = (status: string) => {
-    switch (status?.toUpperCase()) {
-      case 'PENDING':
+    switch (status) {
+      case 'pending':
         return 'bg-yellow-100 text-yellow-700 border-yellow-200';
-      case 'SETTLEMENT':
+      case 'settlement':
         return 'bg-green-100 text-green-700 border-green-200';
-      case 'EXPIRE':
+      case 'capture':
+        return 'bg-green-100 text-green-700 border-green-200';
+      case 'expire':
         return 'bg-red-100 text-red-700 border-red-200';
+      default:
+        return 'bg-gray-100 text-gray-700';
     }
   };
 
+  const getStatusName = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'PENDING';
+      case 'EXPIRE':
+        return 'FAILED';
+      default:
+        return "PAID";
+    }
+  }
+
   const totalMasuk = transactions?.reduce((sum, t) => sum + t.grossAmount, 0) ?? 0;
 
-  const handleExportExcel = () => {
-    if (!transactions || transactions.length === 0) {
-      alert("Tidak ada data untuk diexport");
+  const handleExportExcel = async () => {
+  const allTransactions = await fetchTransactionAll();
+
+    if (!allTransactions.data || allTransactions.data.length === 0) {
+      Swal.fire({
+        icon: "error",
+        title: "Oops...",
+        text: "Tidak ada data untuk diexport",
+      });
       return;
     }
 
-    const excelData = transactions.map((tx, index) => {
+    const excelData = allTransactions.data.map((tx, index) => {
       const booking = Bookings?.find(b => b.id === tx.bookingId);
       const talent = talents?.find(t => t.id === booking?.talentId);
 
       return {
-        No: (meta.page - 1) * meta.size + index + 1,
+        No: index + 1,
         "ID Transaksi": tx.id,
         "Tujuan Booking": booking?.purpose ?? "-",
         "Nama Talent": talent?.name ?? "-",
@@ -87,7 +109,11 @@ export default function Transaction() {
     const worksheet = XLSX.utils.json_to_sheet(excelData);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Transaksi");
-    XLSX.writeFile(workbook, `Transaksi_${new Date().toISOString().slice(0, 10)}.xlsx`);
+
+    XLSX.writeFile(
+      workbook,
+      `Transaksi_${new Date().toISOString().slice(0, 10)}.xlsx`
+    );
   };
 
   if (error) return <div className="p-10 text-red-500 font-semibold">{error}</div>;
@@ -183,7 +209,7 @@ export default function Transaction() {
                       </td>
                       <td className="px-6 py-4 text-center">
                         <span className={`px-3 py-1 rounded-full text-[10px] font-bold border ${getStatusColor(tx.transactionStatus)}`}>
-                          {tx.transactionStatus}
+                          {getStatusName(tx.transactionStatus)}
                         </span>
                       </td>
                     </tr>

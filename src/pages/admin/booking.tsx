@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useBookingStore } from "../../store/bookingStore";
 import type { Paging } from "../../store/types/api.types";
 import { useTalentStore } from "../../store/talent.store";
+import Swal from "sweetalert2";
 export default function Bookings() {
     const { 
         Bookings,
@@ -58,7 +59,12 @@ export default function Bookings() {
             await updateStatusBooking(id, { status });
             await loadBooking();
         } catch {
-            alert("Gagal update status booking");
+            Swal.fire({
+                icon: "error",
+                title: "Oops...",
+                text: "Gagal update status booking",
+
+            })
         }
     };
 
@@ -101,8 +107,8 @@ export default function Bookings() {
                     >
                         <option value="">Semua Status</option>
                         <option value="PENDING">Pending (Menunggu Persetujuan)</option>
-                        <option value="CONFIRMED">Confirmed</option>
-                        <option value="WAITING PAYMENT">Waiting Payment</option>
+                        <option value="CONFIRM">Confirmed</option>
+                        <option value="WAITING_PAYMENT">Waiting Payment</option>
                         <option value="REJECTED">Rejected</option>
                     </select>
                 </div>
@@ -139,7 +145,7 @@ export default function Bookings() {
                                         <td className="px-6 py-4">
                                             {talent ? (
                                                 <div className="flex items-center gap-2">
-                                                    <img src={talent.imageUrl ?? "https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?q=80&w=880&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"} className="w-6 h-6 rounded-full object-cover" alt="" />
+                                                    <img src={talent.imageUrl ?? "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6"} className="w-6 h-6 rounded-full object-cover" alt="" />
                                                     <span className="text-sm text-[#2D3748]">{talent.name}</span>
                                                 </div>
                                             ) : <span className="text-red-400 text-sm italic">Talent Tidak Ditemukan</span>}

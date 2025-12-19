@@ -4,10 +4,13 @@ import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../store/auth.store";
 import type { LoginRequest } from "../../store/types/userAdmin";
 import Swal from "sweetalert2";
+import { useState } from "react";
 
 export default function LoginComponent() {
     const navigate = useNavigate();
     const { login } = useAuthStore();
+    const [showPassword] = useState(false);
+
 
     const { 
         register, 
@@ -25,9 +28,6 @@ export default function LoginComponent() {
             const status = error?.response?.status;
 
             if (status === 401 || status === 403) {
-                alert("Username atau password salah");
-                return;
-            } else {
                 Swal.fire({
                     icon: "error",
                     title: "Oops...",
@@ -57,7 +57,6 @@ export default function LoginComponent() {
                         </div>
                     )}
 
-                    {/* --- Input Username --- */}
                     <div>
                         <label className="block text-sm font-medium text-[#2D3748] mb-1">Username</label>
                         <input
@@ -71,18 +70,20 @@ export default function LoginComponent() {
                         {errors.usernameOrEmail && <p className="text-red-500 text-xs mt-1">Username minimal 4 karakter.</p>}
                     </div>
 
-                    {/* --- Input Password --- */}
                     <div>
                         <label className="block text-sm font-medium text-[#2D3748] mb-1">Password</label>
-                        <input
-                            type="password"
+                        <div className="relative">
+                            <input
+                            type={showPassword ? "text" : "password"}   // 🔥 FIX
                             {...register("password", { required: true, minLength: 6 })}
                             className={`w-full px-4 py-2 border rounded-lg outline-none transition-all bg-[#F7FAFC] ${
-                                errors.password ? 'border-red-500 focus:ring-red-500' : 'border-[#CBD5E0] focus:ring-[#D4AF37]'
+                                errors.password
+                                ? "border-red-500 focus:ring-red-500"
+                                : "border-[#CBD5E0] focus:ring-[#D4AF37]"
                             }`}
                             placeholder="Password"
-                        />
-                        {errors.password && <p className="text-red-500 text-xs mt-1">Password minimal 6 karakter.</p>}
+                            />
+                            </div>
                     </div>
 
                     <button
