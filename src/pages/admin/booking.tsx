@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useBookingStore } from "../../store/bookingStore";
 import type { Paging } from "../../store/types/api.types";
 import { useTalentStore } from "../../store/talent.store";
+import Swal from "sweetalert2";
 export default function Bookings() {
     const { 
         Bookings,
@@ -13,7 +14,6 @@ export default function Bookings() {
     
     const { talents, fetchTalent } = useTalentStore();
 
-    // 1. Tambahkan state untuk filter status
     const [selectedStatus, setSelectedStatus] = useState<string>("");
 
     const [meta, setMeta] = useState<Paging>({
@@ -27,7 +27,6 @@ export default function Bookings() {
 
     const loadBooking = async () => {
         try {
-            // 2. Kirim selectedStatus sebagai argumen kedua sesuai definisi Zustand
             const res = await fetchBooking({
                 page: meta.page,
                 size: meta.size,
@@ -47,12 +46,10 @@ export default function Bookings() {
         }
     };
 
-    // Load talent sekali saja saat mount
     useEffect(() => {
         fetchTalent({ page: 1, size: 100 } as any);
     }, []);
 
-    // 3. Trigger loadBooking ketika page, size, atau FILTER berubah
     useEffect(() => {
         loadBooking();
     }, [meta.page, meta.size, selectedStatus]);
@@ -62,7 +59,12 @@ export default function Bookings() {
             await updateStatusBooking(id, { status });
             await loadBooking();
         } catch {
-            alert("Gagal update status booking");
+            Swal.fire({
+                icon: "error",
+                title: "Oops...",
+                text: "Gagal update status booking",
+
+            })
         }
     };
 
@@ -105,8 +107,8 @@ export default function Bookings() {
                     >
                         <option value="">Semua Status</option>
                         <option value="PENDING">Pending (Menunggu Persetujuan)</option>
-                        <option value="CONFIRMED">Confirmed</option>
-                        <option value="WAITING PAYMENT">Waiting Payment</option>
+                        <option value="CONFIRM">Confirmed</option>
+                        <option value="WAITING_PAYMENT">Waiting Payment</option>
                         <option value="REJECTED">Rejected</option>
                     </select>
                 </div>
@@ -143,7 +145,7 @@ export default function Bookings() {
                                         <td className="px-6 py-4">
                                             {talent ? (
                                                 <div className="flex items-center gap-2">
-                                                    <img src={talent.imageUrl ?? "https://via.placeholder.com/150"} className="w-6 h-6 rounded-full object-cover" alt="" />
+                                                    <img src={talent.imageUrl ?? "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6"} className="w-6 h-6 rounded-full object-cover" alt="" />
                                                     <span className="text-sm text-[#2D3748]">{talent.name}</span>
                                                 </div>
                                             ) : <span className="text-red-400 text-sm italic">Talent Tidak Ditemukan</span>}

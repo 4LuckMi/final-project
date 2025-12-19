@@ -8,7 +8,7 @@ type DataUserState= {
     dataUserReq: AccountAdminRequest | null;
     isLoading: boolean;
     error: string;
-    fetchDataUser: (page: Paging) => Promise<ApiResponse<AllDataUser[]>>;
+    fetchDataUser: (page: Paging, role: string) => Promise<ApiResponse<AllDataUser[]>>;
     createHandler: (dataUser: AccountAdminRequest) => Promise<void>;
     updateHandler: (id: number, dataUser: AccountAdminRequest)=> Promise<void>;
     deleteHandler: (id: number) => Promise<void>;
@@ -21,10 +21,10 @@ export const useDataUserStore = create<DataUserState>((set) => ({
     isLoading: false,
     error: "",
     
-    fetchDataUser: async (page) => {
+    fetchDataUser: async (page, role) => {
         set({ isLoading: true, error: "" });
         try {
-            const response = await getAllUser(page);
+            const response = await getAllUser(page, role);
             const dataUsersArray = response?.data || [];
             console.log("✅ Data berhasil diambil dari API:", dataUsersArray);
             set({ 

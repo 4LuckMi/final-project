@@ -5,6 +5,7 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 import type { AccountAdminRequest } from "../../store/types/allUser";
 import { useAuthStore } from "../../store/auth.store";
 import type { Paging } from "../../store/types/api.types";
+import Swal from "sweetalert2";
 
 export default function AdminAccountPage() {
 
@@ -14,13 +15,8 @@ export default function AdminAccountPage() {
     createHandler,
     updateHandler,
     deleteHandler,
-    error,
     isLoading,
   } = useDataUserStore();
-
-  if(error === 'Unauthorized'){
-    
-  }
 
   const {user} = useAuthStore();
 
@@ -49,24 +45,22 @@ export default function AdminAccountPage() {
     const res = await fetchDataUser({
       page: meta.page,
       size: meta.size,
-    } as any
+    } as any, "ROLE_ADMIN"
   );
     if (res?.paging) setMeta(res.paging);
   };
 
-  /* ================= FETCH DATA ================= */
   useEffect(() => {
     loadUsers();
-  }, [meta.page, meta.size]);
+  }, [meta.page, meta.size, "ROLE_ADMIN"]);
 
-  /* ================= CREATE / UPDATE ================= */
   const onSubmit: SubmitHandler<AccountAdminRequest> = async (
     data
   ) => {
     try {
       const payload: AccountAdminRequest = {
         ...data,
-        profileRequest: null, // 🔥 FIX UTAMA
+        profileRequest: null,
       };
 
       if (editingId) {
@@ -79,11 +73,14 @@ export default function AdminAccountPage() {
       setEditingId(null);
       setIsModalOpen(false);
     } catch (error) {
-      alert("Gagal menyimpan data admin");
+      Swal.fire({
+        icon: "error",
+        title: "Oops...",
+        text: "Gagal menyimpan data admin",
+      })
     }
   };
 
-  /* ================= EDIT ================= */
   const handleEdit = (acc: any) => {
     setEditingId(acc.id);
     reset({
@@ -95,7 +92,6 @@ export default function AdminAccountPage() {
     setIsModalOpen(true);
   };
 
-  /* ================= DELETE ================= */
   const openDelete = (id: number) => {
     setDeleteId(id);
     setIsDeleteOpen(true);
@@ -114,7 +110,6 @@ export default function AdminAccountPage() {
 
   return (
     <div className="space-y-6 px-4 sm:px-6 lg:px-10">
-      {/* ================= HEADER ================= */}
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
         <div>
           <h2 className="font-bold text-[#2D3748] text-2xl sm:text-3xl lg:text-4xl">
@@ -146,7 +141,6 @@ export default function AdminAccountPage() {
         )}
       </div>
 
-      {/* ================= TABLE ================= */}
       <div className="bg-white rounded-xl border overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left">
@@ -173,13 +167,13 @@ export default function AdminAccountPage() {
             </thead>
 
             <tbody className="divide-y">
-              {admins?.map((acc) => (
+              {admins?.map((acc, index) => (
                 <tr
                   key={acc.id}
                   className="hover:bg-[#F7FAFC] flex flex-col md:table-row border-b md:border-none"
                 >
                   <td className="px-4 py-3 md:px-6 md:py-4 items-center">
-                    <span className="font-medium">{acc.id + 1}</span>
+                    <span className="font-medium">{index + 1}</span>
                   </td>
                   <td className="px-4 py-3 md:px-6 md:py-4 flex items-center gap-2">
                     <User size={16} />
@@ -238,7 +232,6 @@ export default function AdminAccountPage() {
               )}
             </tbody>
           </table>
-          {/* PAGINATION */}
         {meta.totalPages >= 1 && (
           <div className="flex flex-wrap justify-center md:justify-end gap-2 p-4">
             <button
@@ -300,6 +293,7 @@ export default function AdminAccountPage() {
             >
               {/* Username */}
               <div className="space-y-1">
+                <label>Username</label>
                 <input
                   {...register("userName", { required: true })}
                   placeholder="Username"
@@ -312,6 +306,7 @@ export default function AdminAccountPage() {
 
               {/* Email */}
               <div className="space-y-1">
+                <label>Email</label>
                 <input
                   {...register("email", { required: true })}
                   placeholder="Email"
@@ -324,14 +319,20 @@ export default function AdminAccountPage() {
 
               {/* Phone */}
               <div className="space-y-1">
+                <label>Nomor Telepon</label>
                 <input
-                  {...register("phoneNumber", { required: true })}
+                  {...register("phoneNumber", { 
+                    required: "nomor telepon harus diisi", 
+                    pattern:{ 
+                      value: /^\d{10,13}$/,
+                      message: "Nomor telepon harus 10–13 digit angka"
+                    }})}
                   placeholder="Nomor Telepon"
                   className="w-full border p-2 rounded"
                 />
                 {errors.phoneNumber && (
                   <p className="text-red-600 text-xs">
-                    Format: 081234455 / 621231231
+                    {errors.phoneNumber.message}
                   </p>
                 )}
               </div>
@@ -339,6 +340,7 @@ export default function AdminAccountPage() {
               {/* Password */}
               {!editingId && (
                 <div className="space-y-1">
+                  <label>Password</label>
                   <input
                     type="password"
                     {...register("password", { required: true })}
@@ -378,7 +380,6 @@ export default function AdminAccountPage() {
         </div>
       )}
 
-      {/* ================= MODAL DELETE ================= */}
       {isDeleteOpen && (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl p-6 w-full mx-4 sm:max-w-sm">

@@ -9,10 +9,10 @@ export default function OurTeam() {
         <div className="flex flex-col md:flex-row justify-between items-end mb-16">
           <div className="max-w-2xl">
             <h2 className="text-4xl font-serif font-bold text-white mb-4">
-              Manajemen & Kurator
+              Anggota Tim Kami
             </h2>
             <p className="text-gray-400 text-lg">
-              Dibalik panggung, tim profesional kami bekerja tanpa lelah untuk memastikan setiap nada dan aransemen sesuai dengan visi acara Anda.
+              Dibalik panggung, tim profesional kami bekerja tanpa lelah untuk memastikan setiap layanan yang kami tawarkan memenuhi standar dan visi acara Anda.
             </p>
           </div>
         </div>

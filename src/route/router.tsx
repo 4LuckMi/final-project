@@ -10,7 +10,6 @@ import Transaction from "../pages/admin/transaction";
 import AdminAccountPage from "../pages/admin/adminAcoount";
 import AuthGuard from "./authGuard";
 import AccountCLient from "../pages/admin/accountClient";
-import SchedulePage from "../pages/admin/schedule";
 
 export default function Router() {
     return(
@@ -21,7 +20,6 @@ export default function Router() {
                         <Route element={<AuthGuard/>}>
                             <Route element={<DashboardLayout/>}>
                                 <Route path="/dashboard" element={<Dashboard/>}/>
-                                <Route path="/schedule" element={<SchedulePage/>}/>
                                 <Route path="/talents" element={<ManageTalent/>}/>
                                 <Route path="/bookings" element={<Bookings/>}/>
                                 <Route path="/transactions" element={<Transaction/>}/>

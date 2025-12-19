@@ -29,7 +29,7 @@ export default function Header() {
           {/* Logo */}
           <div className="flex items-center">
             <span className="text-2xl font-serif font-bold text-soft-slate tracking-wide">
-              EventTune<span className="text-metallic-gold">.</span>AGENCY
+              EventTune<span className="text-metallic-gold">.</span>AGENSI
             </span>
           </div>
 
@@ -45,7 +45,7 @@ export default function Header() {
               </a>
             ))}
             <button className="bg-metallic-gold text-prime-navy px-5 py-2 rounded-sm font-bold text-sm hover:bg-white transition-colors duration-300">
-              Download Sekarang
+              Unduh Sekarang
             </button>
           </div>
 
@@ -77,7 +77,7 @@ export default function Header() {
             ))}
             <div className="pt-4">
               <button className="w-full bg-metallic-gold text-prime-navy px-5 py-3 rounded-sm font-bold text-sm hover:bg-white transition-colors">
-                BOOKING SEKARANG
+                PESAN SEKARANG
               </button>
             </div>
           </div>

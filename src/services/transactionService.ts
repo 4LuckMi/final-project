@@ -12,3 +12,13 @@ export async function getTransaction(page: any , status?: string): Promise<ApiRe
     });
     return response.data;
 }
+
+export async function getTransactionAll(): Promise<ApiResponse<TransactionResponse[]>> {
+    const response = await api.get("/transactions", {
+        params: {
+      page: 1,
+      size: 100000, // 🔥 AMBIL SEMUA
+    },
+    });
+    return response.data;
+}

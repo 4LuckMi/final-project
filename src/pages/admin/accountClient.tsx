@@ -22,12 +22,11 @@ export default function AccountCLient() {
     hasPreviousPage: false,
   });
 
-  /* ================= FETCH ================= */
   const loadUsers = async () => {
     const res = await fetchDataUser({
       page: meta.page,
       size: meta.size,
-    } as any);
+    } as any, "ROLE_CLIENT");
     if (res?.paging) setMeta(res.paging);
   };
 
@@ -35,7 +34,6 @@ export default function AccountCLient() {
     loadUsers();
   }, [meta.page, meta.size]);
 
-  /* ================= DELETE ================= */
   const handleDelete = async (id: number) => {
     if (!window.confirm("Yakin ingin menghapus user ini?")) return;
     await deleteHandler(id);

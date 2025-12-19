@@ -9,7 +9,10 @@ export default function Dashboard() {
   const { Bookings, fetchBooking } = useBookingStore()
   const activeTalents = talents?.length;
   const activeBookings = Bookings?.filter(bk => bk.status !== "REJECTED").length;
-  const totalRevenue = Bookings?.reduce((sum, b) => b.status === "COMFIRMED" ? sum + b.totalPrice : sum, 0)
+  const totalRevenue =Bookings?.reduce(
+    (sum, b) => (b.status === 'CONFIRMED' ? sum + b.totalPrice : sum),
+    0
+  ) ?? 0;  
   const averageRate = (activeTalents ?? 0) > 0
     ? talents!.reduce((sum, t) => sum + t.hourlyRate, 0) / (activeTalents ?? 0)
     : 0;
@@ -61,7 +64,7 @@ export default function Dashboard() {
           
           <DashboardCard
             title="Pendapatan (Selesai)"
-            value={`Rp ${totalRevenue?.toLocaleString('id-ID')}`}
+            value={`Rp ${totalRevenue.toLocaleString('id-ID')}`}
             icon={TrendingUp}
             bgClass="bg-[#2D3748] shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1"
           />
@@ -83,7 +86,7 @@ export default function Dashboard() {
               {Bookings?.slice(-5).reverse().map(booking => {
                 const talent = talents?.find(t => t.id === booking.talentId);
                 const statusClasses = 
-                    booking.status === 'WAITING_PAYMENT' ? 'bg-green-50 text-green-700 border-green-200' :
+                    booking.status === 'WAITING PAYMENT' ? 'bg-green-50 text-green-700 border-green-200' :
                     booking.status === 'PENDING' ? 'bg-yellow-50 text-[#B7791F] border-yellow-200' :
                     'bg-gray-50 text-gray-600 border-gray-200';
                 
