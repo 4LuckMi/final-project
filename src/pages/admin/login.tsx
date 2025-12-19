@@ -28,7 +28,6 @@ export default function LoginComponent() {
             const status = error?.response?.status;
 
             if (status === 401 || status === 403) {
-<<<<<<< HEAD
                 Swal.fire({
 			icon: "error",
 			title: "Oops..",
@@ -36,8 +35,6 @@ export default function LoginComponent() {
 		})
                 return;
             } else {
-=======
->>>>>>> 37137d0042c6d6e3d35fbb295d069512bb28e0de
                 Swal.fire({
                     icon: "error",
                     title: "Oops...",

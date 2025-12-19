@@ -1,11 +1,9 @@
 services:
-<<<<<<< HEAD
   web:
     build: .
     container_name: eventtune-web-dev
     ports:
       - "3000:80"
-=======
   frontend:
     build: .
     container_name: fe_eventtune
@@ -17,4 +15,3 @@ volumes:
 
 networks:
   eventtune-web-network:
->>>>>>> 37137d0042c6d6e3d35fbb295d069512bb28e0de
