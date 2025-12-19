@@ -25,7 +25,11 @@ export default function LoginComponent() {
             const status = error?.response?.status;
 
             if (status === 401 || status === 403) {
-                alert("Username atau password salah");
+                Swal.fire({
+			icon: "error",
+			title: "Oops..",
+			text: "Akun Anda tidak terdaftar",
+		})
                 return;
             } else {
                 Swal.fire({
