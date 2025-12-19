@@ -18,7 +18,7 @@ WORKDIR /usr/share/nginx/html
 RUN rm -rf ./*
 
 # Copy built application from builder stage
-COPY --from=development /app/dist .
+COPY --from=build /app/dist .
 
 EXPOSE 80
 
