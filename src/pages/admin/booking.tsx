@@ -194,7 +194,7 @@ export default function Bookings() {
                 </div>
 
                 <div className="flex justify-between items-center p-4 border-t bg-[#F7FAFC]">
-                    <p className="text-xs text-gray-500">Total: {meta.totalItems} Booking</p>
+                    <p className="text-xs text-gray-500">Total: {meta.totalItems} Pemesanan</p>
                     <div className="flex gap-2">
                         <button
                             disabled={!meta.hasPreviousPage || isLoading}
