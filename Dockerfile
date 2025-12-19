@@ -1,9 +1,3 @@
-FROM node:20-alpine AS development
-
-WORKDIR /app
-
-COPY package*.json ./
-
 FROM node:20-alpine AS build
 WORKDIR /app
 
@@ -29,11 +23,4 @@ COPY --from=development /app/dist .
 EXPOSE 80
 
 # Start nginx
-CMD ["nginx", "-g", "daemon off;"]
-FROM nginx:alpine
-WORKDIR /usr/share/nginx/html
-RUN rm -rf ./*
-
-COPY --from=build /app/dist .
-EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
