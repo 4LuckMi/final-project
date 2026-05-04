@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import ProfileComp from "../pages/profileComp/ProfileComp";
 import LoginComponent from "../pages/admin/login";
+import { AppProvider } from "../context/AppContext";
 import Dashboard from "../pages/admin/dashboard";
 import DashboardLayout from "../Component/admin/layout/dashboardLayout";
 import NotFound from "../pages/notFound/NotFound";
@@ -16,21 +17,23 @@ export default function Router() {
     return (
         <BrowserRouter>
             <AuthProvider>
-                <Routes>
-                    <Route path="/" element={<ProfileComp />} />
-                    <Route path="/login" element={<LoginComponent />} />
-                    <Route element={<AuthGuard />}>
-                        <Route element={<DashboardLayout />}>
-                            <Route path="/dashboard" element={<Dashboard />} />
-                            <Route path="/talents" element={<ManageTalent />} />
-                            <Route path="/bookings" element={<Bookings />} />
-                            <Route path="/transactions" element={<Transaction />} />
-                            <Route path="/admins" element={<AdminAccountPage />} />
-                            <Route path="/users" element={<AccountCLient />} />
+                <AppProvider>
+                    <Routes>
+                        <Route path="/" element={<ProfileComp />} />
+                        <Route path="/login" element={<LoginComponent />} />
+                        <Route element={<AuthGuard />}>
+                            <Route element={<DashboardLayout />}>
+                                <Route path="/dashboard" element={<Dashboard />} />
+                                <Route path="/talents" element={<ManageTalent />} />
+                                <Route path="/bookings" element={<Bookings />} />
+                                <Route path="/transactions" element={<Transaction />} />
+                                <Route path="/admins" element={<AdminAccountPage />} />
+                                <Route path="/users" element={<AccountCLient />} />
+                            </Route>
                         </Route>
-                    </Route>
-                    <Route path="*" element={<NotFound />} />
-                </Routes>
+                        <Route path="*" element={<NotFound />} />
+                    </Routes>
+                </AppProvider>
             </AuthProvider>
         </BrowserRouter>
     );

@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
-import { useAuthStore } from '../../../store/auth.store'; // Sesuaikan path store Anda
-// Import icons yang dibutuhkan
+import { useAuth } from '../../../context/AuthContext';
 import { Hexagon, LayoutDashboard, Users, Ticket, Wallet, Shield, UserCircle, LogOut, Menu, X } from 'lucide-react';
 
 export default function SideBar() {
     const navigate = useNavigate();
-    const { user, logout } = useAuthStore();
+    const { user, logout } = useAuth();
     const [isMenuOpen, setIsMenuOpen] = useState(false); 
 
     const handleLogout = () => {
