@@ -10,25 +10,28 @@ import Transaction from "../pages/admin/transaction";
 import AdminAccountPage from "../pages/admin/adminAcoount";
 import AuthGuard from "./authGuard";
 import AccountCLient from "../pages/admin/accountClient";
+import { AuthProvider } from "../context/AuthContext";
 
 export default function Router() {
-    return(
+    return (
         <BrowserRouter>
+            <AuthProvider>
                 <Routes>
-                        <Route path="/" element={<ProfileComp/>}/>
-                        <Route path="/login" element={<LoginComponent/>}/>
-                        <Route element={<AuthGuard/>}>
-                            <Route element={<DashboardLayout/>}>
-                                <Route path="/dashboard" element={<Dashboard/>}/>
-                                <Route path="/talents" element={<ManageTalent/>}/>
-                                <Route path="/bookings" element={<Bookings/>}/>
-                                <Route path="/transactions" element={<Transaction/>}/>
-                                <Route path="/admins" element={<AdminAccountPage/>}/>  
-                                <Route path="/users" element={<AccountCLient/>}/>
-                            </Route>
+                    <Route path="/" element={<ProfileComp />} />
+                    <Route path="/login" element={<LoginComponent />} />
+                    <Route element={<AuthGuard />}>
+                        <Route element={<DashboardLayout />}>
+                            <Route path="/dashboard" element={<Dashboard />} />
+                            <Route path="/talents" element={<ManageTalent />} />
+                            <Route path="/bookings" element={<Bookings />} />
+                            <Route path="/transactions" element={<Transaction />} />
+                            <Route path="/admins" element={<AdminAccountPage />} />
+                            <Route path="/users" element={<AccountCLient />} />
                         </Route>
-                    <Route path="*" element={<NotFound/>}/>
+                    </Route>
+                    <Route path="*" element={<NotFound />} />
                 </Routes>
+            </AuthProvider>
         </BrowserRouter>
-    )
+    );
 }

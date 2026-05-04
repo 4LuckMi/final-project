@@ -7,6 +7,7 @@ import * as XLSX from 'xlsx';
 import { useTalentStore } from "../../store/talent.store";
 import type { Paging } from "../../store/types/api.types";
 import Swal from "sweetalert2";
+
 export default function Transaction() {
   /* ================= STATE ================= */
   const [selectedStatus, setSelectedStatus] = useState('');

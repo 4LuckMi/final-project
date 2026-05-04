@@ -1,17 +1,12 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { useAuthStore, useIsHydrated } from "../store/auth.store";
+import { useAuth } from "../context/AuthContext";
 
-export default function AuthGuard(){
-    const {isLogin} = useAuthStore();
-    const isHydrated = useIsHydrated();
+export default function AuthGuard() {
+    const { isLogin } = useAuth();
 
-    if(!isHydrated) {
-        return <div>Loading Authentication...</div>
+    if (!isLogin) {
+        return <Navigate to="/login" replace />;
     }
 
-    if(!isLogin) {
-       return <Navigate to="/login" replace />;
-    }
-
-    return <Outlet/>
+    return <Outlet />;
 }
